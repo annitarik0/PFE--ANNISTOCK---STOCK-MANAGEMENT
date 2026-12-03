@@ -4,26 +4,24 @@ A comprehensive stock management system built with Laravel.
 
 ## Technologies Used
 
-- **PHP** - The primary backend programming language
-- **Laravel** - PHP framework used for the application structure, routing, and MVC architecture
-- **Eloquent ORM** - Laravel's database ORM for database interactions
-- **Blade** - Laravel's templating engine for views
-- **HTML5** - For markup structure
-- **CSS3** - For styling
-- **JavaScript** - For client-side functionality
-- **jQuery** - JavaScript library for DOM manipulation
-- **Bootstrap** - CSS framework for responsive design
-- **Chart.js** - JavaScript library for creating interactive charts and data visualizations
-- **Material Design Icons (MDI)** - Icon library
+- **PHP 8.2 / Laravel 12** with Eloquent and Blade
+- **Tailwind CSS 3** with design tokens as CSS variables (Midnight Gold theme)
+- **Alpine.js** for small interactions (live search, order form, menus)
+- **Chart.js 4** for dashboard charts
+- **Inter** and **Fraunces**, self-hosted through `@fontsource-variable`
+- **DomPDF** for purchase orders
+- **Vite** for the asset build
 
 ## Setup Instructions
 
-1. Clone the repository
-2. Run `composer install`
-3. Copy `.env.example` to `.env` and configure your database settings
-4. Run `php artisan key:generate`
-5. Run `php artisan migrate`
-6. Run `php artisan serve` to start the development server
+1. Run `composer install` and `npm install`
+2. Copy `.env.example` to `.env`, set your database, then run `php artisan key:generate`
+3. Optionally set `ADMIN_EMAIL` and `ADMIN_PASSWORD` in `.env` (otherwise a random password is printed once)
+4. Run `php artisan migrate --seed` (in the `local` environment this also loads demo products and orders; set `DEMO_EMPLOYEE_EMAIL` and `DEMO_EMPLOYEE_PASSWORD` for the demo employee)
+5. Run `php artisan storage:link`
+6. Run `npm run build` (or `npm run dev` while developing)
+7. Run `php artisan serve`
+8. Run the tests with `php artisan test`
 
 ## Available Artisan Commands
 
@@ -81,14 +79,16 @@ Options:
 The system supports two user roles:
 
 1. **Admin** - Full access to all features
-2. **Employee** - Limited access to certain features
+2. **Employee** - Places orders, sees and cancels their own pending orders, browses products
 
 ## Features
 
 - User Management
 - Product Management
 - Category Management
-- Order Management
+- Order Management (pending, processing, completed, cancelled; stock is reserved on order and returned on cancel)
+- Stock movement journal, restock and stocktake adjustment (admin)
+- Per-product minimum stock and low-stock alerts
 - Dashboard with Analytics
 - Search Functionality
 - Notifications
