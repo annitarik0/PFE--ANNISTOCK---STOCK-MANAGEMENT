@@ -1,571 +1,97 @@
-<!DOCTYPE html>
-<html lang="en">
-<head>
-    <meta charset="utf-8" />
-    <meta http-equiv="X-UA-Compatible" content="IE=edge">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=0, minimal-ui">
-    <title>AnniStock - Order Details</title>
-    <meta content="Admin Dashboard" name="description" />
-    <meta content="ThemeDesign" name="author" />
-    <meta http-equiv="X-UA-Compatible" content="IE=edge" />
+@php
+    $isAdmin = auth()->user()->isAdmin();
+    $labels = ['processing' => 'Start processing', 'completed' => 'Mark completed', 'cancelled' => 'Cancel order'];
+    $steps = ['pending', 'processing', 'completed'];
+    $reached = $order->status === 'cancelled' ? -1 : array_search($order->status, $steps);
+@endphp
+<x-app-layout :title="$order->getDisplayName()">
+    <a href="{{ route('orders.index') }}" class="mb-4 inline-flex items-center gap-2 text-sm text-muted hover:text-cream"><x-icon name="arrow-left" class="h-4 w-4" />Orders</a>
+    <x-page-header :title="$order->getDisplayName()" :eyebrow="'Order #' . $order->id . ' · ' . $order->created_at->format('d M Y, H:i')">
+        <x-slot:actions>
+            <x-status-badge :status="$order->status" class="px-3 py-1 text-sm" />
+            @if ($order->status === 'completed')
+                <a href="{{ route('orders.purchase-order', $order) }}" class="btn-secondary"><x-icon name="download" class="h-4 w-4" />Purchase order PDF</a>
+            @endif
+        </x-slot:actions>
+    </x-page-header>
 
-    <!-- App Icons -->
-    <link rel="shortcut icon" href="{{asset('backend/assets/images/img2.jpg.png')}}">
+    {{-- Progress --}}
+    <ol class="card mb-6 grid grid-cols-3 gap-2 p-4 sm:p-5" aria-label="Order progress">
+        @foreach ($steps as $i => $step)
+            @php($done = $reached !== false && $reached >= $i)
+            <li class="flex items-center gap-3" @if ($order->status === $step) aria-current="step" @endif>
+                <span class="grid h-8 w-8 shrink-0 place-items-center rounded-full border text-sm font-semibold {{ $done ? 'border-gold bg-gold text-ink' : 'border-line-strong text-muted' }}">
+                    @if ($done)<x-icon name="check" class="h-4 w-4" />@else{{ $i + 1 }}@endif
+                </span>
+                <span class="text-sm font-medium {{ $done ? 'text-cream' : 'text-muted' }}">{{ ucfirst($step) }}</span>
+                @if (! $loop->last)<span class="hidden h-px flex-1 sm:block {{ $done && $reached > $i ? 'bg-gold' : 'bg-line' }}"></span>@endif
+            </li>
+        @endforeach
+    </ol>
+    @if ($order->status === 'cancelled')
+        <p class="-mt-3 mb-6 text-sm text-danger">This order was cancelled and its items were returned to stock.</p>
+    @endif
 
-    <!-- App css -->
-    <link href="{{asset('admin/assets/css/bootstrap.min.css')}}" rel="stylesheet" type="text/css" />
-    <link href="{{asset('admin/assets/css/icons.css')}}" rel="stylesheet" type="text/css" />
-    <link href="{{asset('admin/assets/css/style.css')}}" rel="stylesheet" type="text/css" />
-
-    <style>
-        .page-title-box {
-            padding: 30px 0 20px;
-        }
-
-        .page-title {
-            font-size: 24px;
-            font-weight: 600;
-            color: #333;
-            display: flex;
-            align-items: center;
-        }
-
-        .page-title i {
-            color: #4b6cb7;
-            margin-right: 10px;
-            font-size: 28px;
-        }
-
-        .back-btn {
-            background-color: #4b6cb7;
-            color: white;
-            border-radius: 6px;
-            padding: 8px 15px;
-            font-size: 13px;
-            font-weight: 500;
-            display: inline-flex;
-            align-items: center;
-            justify-content: center;
-            transition: all 0.2s ease;
-            border: none;
-            cursor: pointer;
-            box-shadow: 0 2px 4px rgba(0,0,0,0.1);
-        }
-
-        .back-btn i {
-            margin-right: 5px;
-        }
-
-        .back-btn:hover {
-            background-color: #3a5aa0;
-            color: white;
-            text-decoration: none;
-            transform: translateY(-2px);
-            box-shadow: 0 4px 8px rgba(0,0,0,0.15);
-        }
-
-        .order-info-card {
-            background-color: white;
-            border-radius: 10px;
-            box-shadow: 0 4px 18px rgba(0,0,0,0.06);
-            margin-bottom: 25px;
-            border: 1px solid rgba(0,0,0,0.05);
-            overflow: hidden;
-            transition: all 0.3s ease;
-        }
-
-        .order-info-card:hover {
-            box-shadow: 0 6px 22px rgba(0,0,0,0.1);
-            transform: translateY(-2px);
-        }
-
-        .order-info-header {
-            background: linear-gradient(135deg, #4b6cb7 0%, #5d7dcb 100%);
-            padding: 16px 20px;
-            border-bottom: 1px solid rgba(0,0,0,0.05);
-        }
-
-        .order-info-header h5 {
-            margin: 0;
-            font-size: 16px;
-            font-weight: 600;
-            color: white;
-            display: flex;
-            align-items: center;
-            text-transform: uppercase;
-            letter-spacing: 0.5px;
-        }
-
-        .order-info-header h5 i {
-            margin-right: 10px;
-            color: rgba(255, 255, 255, 0.9);
-            font-size: 20px;
-        }
-
-        .order-info-body {
-            padding: 22px;
-            background-color: #fcfcfc;
-        }
-
-        .info-row {
-            display: flex;
-            margin-bottom: 16px;
-            align-items: center;
-            border-bottom: 1px dashed rgba(0,0,0,0.07);
-            padding-bottom: 16px;
-        }
-
-        .info-row:last-child {
-            margin-bottom: 0;
-            border-bottom: none;
-            padding-bottom: 0;
-        }
-
-        .info-label {
-            width: 140px;
-            font-weight: 600;
-            color: #495057;
-            font-size: 14px;
-            display: flex;
-            align-items: center;
-        }
-
-        .info-label i {
-            margin-right: 8px;
-            color: #4b6cb7;
-            font-size: 16px;
-        }
-
-        .info-value {
-            flex: 1;
-            color: #333;
-            font-size: 15px;
-            font-weight: 500;
-        }
-
-        .status-badge {
-            display: inline-flex;
-            align-items: center;
-            padding: 6px 14px;
-            border-radius: 30px;
-            font-size: 13px;
-            font-weight: 600;
-            box-shadow: 0 2px 6px rgba(0,0,0,0.08);
-            min-width: 120px;
-            justify-content: center;
-        }
-
-        .status-pending {
-            background: linear-gradient(135deg, #ffbe0b 0%, #ffce3a 100%);
-            color: #fff;
-        }
-
-        .status-processing {
-            background: linear-gradient(135deg, #38a4f8 0%, #5ab5fa 100%);
-            color: #fff;
-        }
-
-        .status-completed {
-            background: linear-gradient(135deg, #02c58d 0%, #0fd99a 100%);
-            color: #fff;
-        }
-
-        .status-cancelled {
-            background: linear-gradient(135deg, #f1556c 0%, #f47a8c 100%);
-            color: #fff;
-        }
-
-        .status-badge i {
-            margin-right: 6px;
-            font-size: 15px;
-        }
-
-        .update-status-form {
-            background: linear-gradient(135deg, #f8f9fa 0%, #f1f3f5 100%);
-            border-radius: 10px;
-            padding: 20px;
-            margin-bottom: 25px;
-            border: 1px solid rgba(0,0,0,0.05);
-            display: flex;
-            align-items: center;
-            box-shadow: 0 4px 15px rgba(0,0,0,0.04);
-        }
-
-        .update-status-form label {
-            margin-right: 15px;
-            margin-bottom: 0;
-            font-weight: 600;
-            color: #495057;
-            font-size: 14px;
-            display: flex;
-            align-items: center;
-        }
-
-        .update-status-form label i {
-            margin-right: 8px;
-            color: #4b6cb7;
-            font-size: 18px;
-        }
-
-        .update-status-form select {
-            border-radius: 8px;
-            border: 1px solid #e0e0e0;
-            padding: 10px 15px;
-            background-color: white;
-            font-size: 14px;
-            color: #495057;
-            margin-right: 15px;
-            min-width: 180px;
-            font-weight: 500;
-            box-shadow: 0 2px 5px rgba(0,0,0,0.03);
-            appearance: none;
-            background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='24' height='24' viewBox='0 0 24 24' fill='none' stroke='%234b6cb7' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpolyline points='6 9 12 15 18 9'%3E%3C/polyline%3E%3C/svg%3E");
-            background-repeat: no-repeat;
-            background-position: right 10px center;
-            background-size: 16px;
-        }
-
-        .update-status-form select:focus {
-            outline: none;
-            border-color: #4b6cb7;
-            box-shadow: 0 0 0 3px rgba(75, 108, 183, 0.15);
-        }
-
-        .update-btn {
-            background: linear-gradient(135deg, #4b6cb7 0%, #5d7dcb 100%);
-            color: white;
-            border-radius: 8px;
-            padding: 10px 20px;
-            font-size: 14px;
-            font-weight: 600;
-            display: inline-flex;
-            align-items: center;
-            justify-content: center;
-            transition: all 0.2s ease;
-            border: none;
-            cursor: pointer;
-            box-shadow: 0 4px 10px rgba(75, 108, 183, 0.2);
-            min-width: 120px;
-        }
-
-        .update-btn i {
-            margin-right: 8px;
-            font-size: 16px;
-        }
-
-        .update-btn:hover {
-            background: linear-gradient(135deg, #3a5aa0 0%, #4b6cb7 100%);
-            color: white;
-            transform: translateY(-2px);
-            box-shadow: 0 6px 15px rgba(75, 108, 183, 0.25);
-        }
-
-        .items-table {
-            width: 100%;
-            border-collapse: separate;
-            border-spacing: 0;
-            border-radius: 10px;
-            overflow: hidden;
-            box-shadow: 0 4px 15px rgba(0,0,0,0.05);
-        }
-
-        .items-table th {
-            background: linear-gradient(135deg, #4b6cb7 0%, #5d7dcb 100%);
-            color: white;
-            font-weight: 600;
-            padding: 16px;
-            text-transform: uppercase;
-            font-size: 12px;
-            letter-spacing: 0.7px;
-            text-align: center;
-        }
-
-        .items-table td {
-            padding: 16px;
-            border-bottom: 1px solid #e9ecef;
-            vertical-align: middle;
-            text-align: center;
-            font-size: 14px;
-            color: #495057;
-        }
-
-        .items-table tbody tr {
-            transition: all 0.2s ease;
-            background-color: white;
-        }
-
-        .items-table tbody tr:nth-child(even) {
-            background-color: #f8f9fa;
-        }
-
-        .items-table tbody tr:hover {
-            background-color: #f0f4ff;
-            transform: translateY(-1px);
-            box-shadow: 0 2px 8px rgba(0,0,0,0.05);
-        }
-
-        .items-table tfoot th {
-            background: linear-gradient(135deg, #f8f9fa 0%, #f1f3f5 100%);
-            border-top: 2px solid #e9ecef;
-            font-weight: 700;
-            color: #333;
-            font-size: 14px;
-            padding: 16px;
-        }
-
-        .items-table tfoot th:last-child {
-            color: #4b6cb7;
-            font-size: 16px;
-        }
-
-        .product-image {
-            width: 60px;
-            height: 60px;
-            object-fit: cover;
-            border-radius: 10px;
-            margin-right: 15px;
-            box-shadow: 0 4px 10px rgba(0,0,0,0.1);
-            border: 3px solid white;
-            transition: all 0.3s ease;
-        }
-
-        .product-image:hover {
-            transform: scale(1.05);
-            box-shadow: 0 6px 15px rgba(0,0,0,0.15);
-        }
-
-        .product-info {
-            display: flex;
-            align-items: center;
-            justify-content: flex-start;
-            padding-left: 20px;
-        }
-
-        .product-name {
-            font-weight: 600;
-            color: #333;
-            font-size: 14px;
-            text-align: left;
-        }
-    </style>
-</head>
-
-<body>
-    <!-- Loader -->
-    <div id="preloader">
-        <div id="status">
-            <div class="spinner">
-                <div class="rect1"></div>
-                <div class="rect2"></div>
-                <div class="rect3"></div>
-                <div class="rect4"></div>
-                <div class="rect5"></div>
+    <div class="grid gap-6 lg:grid-cols-3">
+        <section class="card card-pad lg:col-span-2" aria-labelledby="items-title">
+            <h2 id="items-title" class="card-title">Items</h2>
+            <div class="table-wrap mt-4">
+                <table class="table">
+                    <thead><tr><th scope="col">Product</th><th scope="col" class="text-right">Unit price</th><th scope="col" class="text-right">Qty</th><th scope="col" class="text-right">Subtotal</th></tr></thead>
+                    <tbody>
+                        @foreach ($order->items as $item)
+                            <tr>
+                                <td>@if ($item->product)<a href="{{ route('products.show', $item->product) }}" class="font-medium text-cream hover:text-gold">{{ $item->product->name }}</a>@else<span class="text-muted">Removed product</span>@endif</td>
+                                <td class="text-right tabular-nums text-muted">${{ number_format($item->price, 2) }}</td>
+                                <td class="text-right tabular-nums">{{ $item->quantity }}</td>
+                                <td class="text-right font-semibold tabular-nums text-cream">${{ number_format($item->subtotal, 2) }}</td>
+                            </tr>
+                        @endforeach
+                    </tbody>
+                    <tfoot>
+                        <tr><td colspan="3" class="px-5 pt-4 text-right text-sm text-muted sm:px-6">Total</td><td class="px-5 pt-4 text-right font-display text-2xl tabular-nums text-gold sm:px-6">${{ number_format($order->total_amount, 2) }}</td></tr>
+                    </tfoot>
+                </table>
             </div>
-        </div>
+        </section>
+
+        <aside class="space-y-6">
+            <section class="card card-pad" aria-labelledby="details-title">
+                <h2 id="details-title" class="card-title">Details</h2>
+                <dl class="mt-4 space-y-3 text-sm">
+                    <div class="flex justify-between gap-4"><dt class="text-muted">Placed by</dt><dd class="text-right text-cream">{{ $order->user?->name ?? '—' }}</dd></div>
+                    <div class="flex justify-between gap-4"><dt class="text-muted">Created</dt><dd class="text-right text-cream">{{ $order->created_at->format('d M Y, H:i') }}</dd></div>
+                    <div class="flex justify-between gap-4"><dt class="text-muted">Last update</dt><dd class="text-right text-cream">{{ $order->updated_at->diffForHumans() }}</dd></div>
+                </dl>
+                @if ($order->notes)
+                    <p class="mt-4 rounded-lg bg-well p-3 text-sm text-muted">{{ $order->notes }}</p>
+                @endif
+            </section>
+
+            @if ($allowedStatuses)
+                <section class="card card-pad" aria-labelledby="actions-title">
+                    <h2 id="actions-title" class="card-title">Next step</h2>
+                    <p class="mt-1 text-sm text-muted">{{ $isAdmin ? 'Completed and cancelled orders are final.' : 'You can cancel this order while it is pending.' }}</p>
+                    <div class="mt-4 space-y-2">
+                        @foreach ($allowedStatuses as $next)
+                            <form method="POST" action="{{ route('orders.update', $order) }}"
+                                  @if ($next === 'cancelled') onsubmit="return confirm('Cancel this order? Its items go back to stock and this cannot be undone.')" @endif>
+                                @csrf @method('PATCH')
+                                <input type="hidden" name="status" value="{{ $next }}">
+                                <button class="{{ $next === 'cancelled' ? 'btn-danger' : 'btn-primary' }} w-full">{{ $labels[$next] }}</button>
+                            </form>
+                        @endforeach
+                    </div>
+                </section>
+            @endif
+
+            @if ($isAdmin)
+                <form method="POST" action="{{ route('orders.destroy', $order) }}"
+                      onsubmit="return confirm('Delete this order? {{ in_array($order->status, ['pending', 'processing']) ? 'Its items go back to stock.' : 'Stock will not change.' }}')">
+                    @csrf @method('DELETE')
+                    <button class="btn-ghost btn-sm w-full text-danger hover:text-danger"><x-icon name="trash" class="h-4 w-4" />Delete order</button>
+                </form>
+            @endif
+        </aside>
     </div>
-
-    @include('header-dash')
-
-    <div class="container">
-        <!-- Page-Title -->
-        <div class="page-title-box">
-            <div class="row align-items-center">
-                <div class="col-md-8">
-                    <h4 class="page-title">
-                        <i class="mdi mdi-clipboard-text-outline"></i> Order #{{ $order->id }} Details
-                    </h4>
-                </div>
-                <div class="col-md-4 text-right">
-                    <a href="{{ route('orders.index') }}" class="back-btn">
-                        <i class="mdi mdi-arrow-left"></i> Back to Orders
-                    </a>
-                </div>
-            </div>
-        </div>
-
-        @if(session('success'))
-            <div class="alert alert-success alert-dismissible fade show" role="alert">
-                {{ session('success') }}
-                <button type="button" class="close" data-dismiss="alert" aria-label="Close">
-                    <span aria-hidden="true">&times;</span>
-                </button>
-            </div>
-        @endif
-
-        @if(session('error'))
-            <div class="alert alert-danger alert-dismissible fade show" role="alert">
-                {{ session('error') }}
-                <button type="button" class="close" data-dismiss="alert" aria-label="Close">
-                    <span aria-hidden="true">&times;</span>
-                </button>
-            </div>
-        @endif
-
-        <div class="row">
-            <div class="col-md-6">
-                <div class="order-info-card">
-                    <div class="order-info-header">
-                        <h5><i class="mdi mdi-clipboard-text"></i> Order Information</h5>
-                    </div>
-                    <div class="order-info-body">
-                        <div class="info-row">
-                            <div class="info-label">
-                                <i class="mdi mdi-pound"></i> Order ID:
-                            </div>
-                            <div class="info-value">#{{ $order->id }}</div>
-                        </div>
-                        <div class="info-row">
-                            <div class="info-label">
-                                <i class="mdi mdi-calendar"></i> Date:
-                            </div>
-                            <div class="info-value">{{ $order->created_at->format('M d, Y h:i A') }}</div>
-                        </div>
-                        <div class="info-row">
-                            <div class="info-label">
-                                <i class="mdi mdi-cash-multiple"></i> Total Amount:
-                            </div>
-                            <div class="info-value">${{ number_format($order->total_amount, 2) }}</div>
-                        </div>
-                        <div class="info-row">
-                            <div class="info-label">
-                                <i class="mdi mdi-tag-outline"></i> Status:
-                            </div>
-                            <div class="info-value">
-                                @if($order->status === 'pending')
-                                    <span class="status-badge status-pending">
-                                        <i class="mdi mdi-clock-outline"></i> Pending
-                                    </span>
-                                @elseif($order->status === 'processing')
-                                    <span class="status-badge status-processing">
-                                        <i class="mdi mdi-progress-clock"></i> Processing
-                                    </span>
-                                @elseif($order->status === 'completed')
-                                    <span class="status-badge status-completed">
-                                        <i class="mdi mdi-check-circle"></i> Completed
-                                    </span>
-                                @elseif($order->status === 'cancelled')
-                                    <span class="status-badge status-cancelled">
-                                        <i class="mdi mdi-close-circle"></i> Cancelled
-                                    </span>
-                                @endif
-                            </div>
-                        </div>
-                        <!-- Removed order notes to prevent potential problems -->
-                    </div>
-                </div>
-            </div>
-
-            <div class="col-md-6">
-                <div class="order-info-card">
-                    <div class="order-info-header">
-                        <h5><i class="mdi mdi-account"></i> User Information</h5>
-                    </div>
-                    <div class="order-info-body">
-                        <div class="info-row">
-                            <div class="info-label">
-                                <i class="mdi mdi-account"></i> Name:
-                            </div>
-                            <div class="info-value">{{ $order->user->name }}</div>
-                        </div>
-                        <div class="info-row">
-                            <div class="info-label">
-                                <i class="mdi mdi-email-outline"></i> Email:
-                            </div>
-                            <div class="info-value">{{ $order->user->email }}</div>
-                        </div>
-                        <div class="info-row">
-                            <div class="info-label">
-                                <i class="mdi mdi-shield-account"></i> Role:
-                            </div>
-                            <div class="info-value">{{ ucfirst($order->user->role) }}</div>
-                        </div>
-                    </div>
-                </div>
-            </div>
-        </div>
-
-        @if(Auth::user()->isAdmin())
-            <div class="row">
-                <div class="col-md-12">
-                    <form action="{{ route('orders.update', $order) }}" method="POST" class="update-status-form">
-                        @csrf
-                        @method('PUT')
-                        <label for="status">
-                            <i class="mdi mdi-tag-outline"></i> Update Status:
-                        </label>
-                        <select name="status" id="status">
-                            <option value="pending" {{ $order->status === 'pending' ? 'selected' : '' }}>Pending</option>
-                            <option value="processing" {{ $order->status === 'processing' ? 'selected' : '' }}>Processing</option>
-                            <option value="completed" {{ $order->status === 'completed' ? 'selected' : '' }}>Completed</option>
-                            <option value="cancelled" {{ $order->status === 'cancelled' ? 'selected' : '' }}>Cancelled</option>
-                        </select>
-                        <button type="submit" class="update-btn">
-                            <i class="mdi mdi-content-save"></i> Update
-                        </button>
-                    </form>
-                </div>
-            </div>
-        @endif
-
-        <div class="row">
-            <div class="col-md-12">
-                <div class="order-info-card">
-                    <div class="order-info-header">
-                        <h5><i class="mdi mdi-cart"></i> Order Items</h5>
-                    </div>
-                    <div class="order-info-body">
-                        <div class="table-responsive">
-                            <table class="items-table">
-                                <thead>
-                                    <tr>
-                                        <th width="40%">Product</th>
-                                        <th width="20%">Price</th>
-                                        <th width="20%">Quantity</th>
-                                        <th width="20%">Subtotal</th>
-                                    </tr>
-                                </thead>
-                                <tbody>
-                                    @foreach($order->items as $item)
-                                        <tr>
-                                            <td>
-                                                <div class="product-info">
-                                                    @if($item->product->image)
-                                                        <img src="{{ asset($item->product->image) }}" alt="{{ $item->product->name }}" class="product-image">
-                                                    @else
-                                                        <div class="product-image bg-light d-flex align-items-center justify-content-center">
-                                                            <i class="mdi mdi-package-variant text-muted"></i>
-                                                        </div>
-                                                    @endif
-                                                    <span class="product-name">{{ $item->product->name }}</span>
-                                                </div>
-                                            </td>
-                                            <td>${{ number_format($item->price, 2) }}</td>
-                                            <td>{{ $item->quantity }}</td>
-                                            <td>${{ number_format($item->price * $item->quantity, 2) }}</td>
-                                        </tr>
-                                    @endforeach
-                                </tbody>
-                                <tfoot>
-                                    <tr>
-                                        <th colspan="3" class="text-right">Total:</th>
-                                        <th>${{ number_format($order->total_amount, 2) }}</th>
-                                    </tr>
-                                </tfoot>
-                            </table>
-                        </div>
-                    </div>
-                </div>
-            </div>
-        </div>
-    </div>
-
-    @include('footer-dash')
-
-    <script src="{{asset('admin/assets/js/jquery.min.js')}}"></script>
-    <script src="{{asset('admin/assets/js/bootstrap.bundle.min.js')}}"></script>
-    <script src="{{asset('admin/assets/js/modernizr.min.js')}}"></script>
-    <script src="{{asset('admin/assets/js/waves.js')}}"></script>
-    <script src="{{asset('admin/assets/js/jquery.slimscroll.js')}}"></script>
-    <script src="{{asset('admin/assets/js/app.js')}}"></script>
-</body>
-</html>
+</x-app-layout>

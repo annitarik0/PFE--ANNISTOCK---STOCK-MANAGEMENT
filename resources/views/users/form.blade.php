@@ -1,32 +1,51 @@
-<style>
-    /* Direct inline styles for input fields */
-    .form-group input, 
-    .form-group select, 
-    .form-group textarea {
-        width: 100% !important;
-        padding: 14px 18px !important;
-        border: 1px solid #ccc !important;
-        border-radius: 6px !important;
-        font-size: 16px !important;
-        transition: all 0.3s ease !important;
-        background-color: #f9f9f9 !important;
-        height: auto !important; /* Override any height settings */
-    }
+@php($editing = $user->exists)
+<x-app-layout :title="$editing ? 'Edit ' . $user->name : 'Add user'">
+    <a href="{{ route('users.index') }}" class="mb-4 inline-flex items-center gap-2 text-sm text-muted hover:text-cream"><x-icon name="arrow-left" class="h-4 w-4" />Users</a>
+    <x-page-header :title="$editing ? 'Edit user' : 'Add user'" eyebrow="Administration" />
 
-    .form-group input:focus, 
-    .form-group select:focus, 
-    .form-group textarea:focus {
-        border-color: #5985ee !important;
-        box-shadow: 0 0 0 4px rgba(89, 133, 238, 0.15) !important;
-        outline: none !important;
-        background-color: #fff !important;
-    }
+    <form method="POST" action="{{ $editing ? route('users.update', $user) : route('users.store') }}" enctype="multipart/form-data" class="grid gap-6 lg:grid-cols-3">
+        @csrf
+        @if ($editing) @method('PUT') @endif
+        <section class="card card-pad space-y-5 lg:col-span-2">
+            <div class="grid gap-5 sm:grid-cols-2">
+                <x-field name="name" label="Full name" :value="$user->name" required maxlength="255" autocomplete="off" />
+                <x-field name="email" type="email" label="Email" :value="$user->email" required autocomplete="off" />
+            </div>
+            <div class="grid gap-5 sm:grid-cols-2">
+                <x-field name="password" type="password" :label="$editing ? 'New password' : 'Password'" :required="! $editing" autocomplete="new-password"
+                         hint="{{ $editing ? 'Leave empty to keep the current password. ' : '' }}10+ characters with upper and lower case, a number and a symbol." />
+                <x-field name="password_confirmation" type="password" label="Confirm password" :required="! $editing" autocomplete="new-password" />
+            </div>
+        </section>
+        <section class="card card-pad space-y-5">
+            <fieldset>
+                <legend class="label">Role</legend>
+                <div class="mt-2 space-y-2">
+                    @foreach (['employee' => 'Browses products and places orders.', 'admin' => 'Full access to stock, orders and users.'] as $role => $desc)
+                        <label class="flex cursor-pointer gap-3 rounded-xl border border-line p-3 has-[:checked]:border-gold has-[:checked]:bg-gold/10">
+                            <input type="radio" name="role" value="{{ $role }}" @checked(old('role', $user->role ?? 'employee') === $role) class="mt-1 border-line-strong bg-well text-gold focus:ring-gold/40 focus:ring-offset-ink">
+                            <span><span class="block font-semibold capitalize text-cream">{{ $role }}</span><span class="block text-sm text-muted">{{ $desc }}</span></span>
+                        </label>
+                    @endforeach
+                </div>
+                @error('role')<p class="field-error">{{ $message }}</p>@enderror
+            </fieldset>
+            <div>
+                <label for="f-image" class="label">Photo</label>
+                <input id="f-image" name="image" type="file" accept="image/jpeg,image/png,image/webp" class="block w-full text-sm text-muted file:mr-3 file:rounded-lg file:border-0 file:bg-raised file:px-3 file:py-2 file:text-sm file:font-semibold file:text-cream">
+                @error('image')<p class="field-error">{{ $message }}</p>@enderror
+            </div>
+            <div class="flex gap-2 pt-2">
+                <button class="btn-primary flex-1">{{ $editing ? 'Save changes' : 'Create user' }}</button>
+                <a href="{{ route('users.index') }}" class="btn-ghost">Cancel</a>
+            </div>
+        </section>
+    </form>
 
-    .form-group label {
-        display: block !important;
-        margin-bottom: 10px !important;
-        font-weight: 600 !important;
-        color: #444 !important;
-        font-size: 16px !important;
-    }
-</style>
+    @if ($editing && ! $user->is(auth()->user()))
+        <form method="POST" action="{{ route('users.destroy', $user) }}" class="mt-6" onsubmit="return confirm('Delete {{ addslashes($user->name) }}? Their orders are deleted too.')">
+            @csrf @method('DELETE')
+            <button class="btn-danger btn-sm"><x-icon name="trash" class="h-4 w-4" />Delete user</button>
+        </form>
+    @endif
+</x-app-layout>

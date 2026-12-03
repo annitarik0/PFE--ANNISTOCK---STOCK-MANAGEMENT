@@ -1,269 +1,67 @@
-<!DOCTYPE html>
-<html lang="en">
-    <head>
-        <meta charset="utf-8" />
-        <meta http-equiv="X-UA-Compatible" content="IE=edge">
-        <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=0, minimal-ui">
-        <title>AnniStock - Profile</title>
-        <meta content="Admin Dashboard" name="description" />
-        <meta content="ThemeDesign" name="author" />
-        <meta http-equiv="X-UA-Compatible" content="IE=edge" />
+<x-app-layout title="Profile">
+    <x-page-header title="Your profile" eyebrow="Account" description="Update your details, photo and password." />
+    <div class="grid gap-6 lg:grid-cols-3">
+        <section class="card card-pad text-center" aria-labelledby="photo-title">
+            <h2 id="photo-title" class="sr-only">Photo</h2>
+            <div class="flex justify-center"><x-avatar :user="$user" size="h-24 w-24 text-2xl" /></div>
+            <p class="mt-4 font-display text-xl text-cream">{{ $user->name }}</p>
+            <p class="text-sm capitalize text-muted">{{ $user->role }}</p>
+            <form method="POST" action="{{ route('profile.update-image') }}" enctype="multipart/form-data" class="mt-5 space-y-3 text-left">
+                @csrf
+                <label for="f-photo" class="label">Change photo</label>
+                <input id="f-photo" name="image" type="file" accept="image/jpeg,image/png,image/webp" required class="block w-full text-sm text-muted file:mr-3 file:rounded-lg file:border-0 file:bg-raised file:px-3 file:py-2 file:text-sm file:font-semibold file:text-cream">
+                @error('image')<p class="field-error">{{ $message }}</p>@enderror
+                <button class="btn-secondary btn-sm w-full">Upload</button>
+            </form>
+        </section>
 
-        <!-- App Icons -->
-        <link rel="shortcut icon" href="{{asset('backend/assets/images/img2.jpg.png')}}">
+        <div class="space-y-6 lg:col-span-2">
+            <form method="POST" action="{{ route('profile.update') }}" class="card card-pad space-y-5">
+                @csrf @method('PATCH')
+                <h2 class="card-title">Details</h2>
+                <div class="grid gap-5 sm:grid-cols-2">
+                    <x-field name="name" label="Name" :value="$user->name" required autocomplete="name" />
+                    <x-field name="email" type="email" label="Email" :value="$user->email" required autocomplete="email" />
+                </div>
+                <button class="btn-primary">Save details</button>
+            </form>
 
-        <!-- App css -->
-        <link href="{{asset('admin/assets/css/bootstrap.min.css')}}" rel="stylesheet" type="text/css" />
-        <link href="{{asset('admin/assets/css/icons.css')}}" rel="stylesheet" type="text/css" />
-        <link href="{{asset('admin/assets/css/style.css')}}" rel="stylesheet" type="text/css" />
-        <link href="{{asset('css/custom.css')}}" rel="stylesheet" type="text/css" />
-    </head>
-    <body>
-        @include('header-dash')
-        @include('components.notification')
-
-        <div class="wrapper">
-            <div class="container-fluid">
-                <div class="row">
-                    <div class="col-12">
-                        <div class="card m-b-20">
-                            <div class="card-body">
-                                <h4 class="mt-0 header-title text-center mb-4">User Profile</h4>
-
-                                @if(session('success'))
-                                    <div class="alert alert-success">
-                                        {{ session('success') }}
-                                    </div>
-                                @endif
-
-                                <!-- Profile Image Form -->
-                                <form action="{{ route('profile.update-image') }}" method="POST" enctype="multipart/form-data" class="mb-5">
-                                    @csrf
-
-                                    <div class="form-group row">
-                                        <label class="col-sm-2 col-form-label">Profile Image</label>
-                                        <div class="col-sm-10">
-                                            <div class="profile-image-container">
-                                                @if(auth()->user()->image)
-                                                    <div class="current-image">
-                                                        <img src="{{ asset(auth()->user()->image) }}" alt="{{ auth()->user()->name }}" class="profile-image">
-                                                    </div>
-                                                @else
-                                                    <div class="profile-placeholder">
-                                                        {{ substr(auth()->user()->name, 0, 1) }}
-                                                    </div>
-                                                @endif
-
-                                                <div class="image-upload">
-                                                    <label for="image" class="custom-file-upload">
-                                                        <i class="mdi mdi-camera"></i> Change Image
-                                                    </label>
-                                                    <input id="image" name="image" type="file" accept="image/jpeg,image/png,image/jpg,image/gif">
-                                                    <p class="image-help-text">Recommended: Square image, at least 200x200 pixels</p>
-                                                    @error('image') <span class="error">{{ $message }}</span> @enderror
-                                                </div>
-                                            </div>
-                                        </div>
-                                    </div>
-
-                                    <div class="form-group row">
-                                        <div class="col-sm-12 text-right">
-                                            <button type="submit" class="btn btn-primary">Update Image</button>
-                                        </div>
-                                    </div>
-                                </form>
-
-                                <!-- Profile Information Form -->
-                                <form action="{{ route('profile.update') }}" method="POST" enctype="multipart/form-data">
-                                    @csrf
-                                    @method('patch')
-
-                                    <div class="form-group row">
-                                        <label for="name" class="col-sm-2 col-form-label">Full Name</label>
-                                        <div class="col-sm-10">
-                                            <input type="text" class="form-control" id="name" name="name" required placeholder="ex : John Doe" value="{{ old('name', $user->name) }}">
-                                            @error('name') <span class="error">{{ $message }}</span> @enderror
-                                        </div>
-                                    </div>
-
-                                    <div class="form-group row">
-                                        <label for="email" class="col-sm-2 col-form-label">Email Address</label>
-                                        <div class="col-sm-10">
-                                            <input type="email" class="form-control" id="email" name="email" required placeholder="john@example.com" value="{{ old('email', $user->email) }}">
-                                            @error('email') <span class="error">{{ $message }}</span> @enderror
-                                        </div>
-                                    </div>
-
-                                    <div class="form-group row">
-                                        <div class="col-sm-12 text-right">
-                                            <button type="submit" class="btn btn-primary">Update Profile</button>
-                                        </div>
-                                    </div>
-                                </form>
-
-                                <!-- Password Change Section -->
-                                <div class="section-divider">
-                                    <h4 class="mt-0 header-title mb-4">Change Password</h4>
-                                    <p class="text-muted mb-4">
-                                        Ensure your account is using a long, random password to stay secure.
-                                    </p>
-
-                                    <form method="post" action="{{ route('password.update') }}">
-                                        @csrf
-                                        @method('put')
-
-                                        <div class="form-group row">
-                                            <label for="current_password" class="col-sm-2 col-form-label">Current Password</label>
-                                            <div class="col-sm-10 password-toggle">
-                                                <input type="password" class="form-control" id="current_password" name="current_password" required placeholder="Enter your current password">
-                                                <span class="toggle-icon" onclick="togglePassword('current_password')">
-                                                    <i class="mdi mdi-eye"></i>
-                                                </span>
-                                                @error('current_password', 'updatePassword') <span class="error">{{ $message }}</span> @enderror
-                                            </div>
-                                        </div>
-
-                                        <div class="form-group row">
-                                            <label for="password" class="col-sm-2 col-form-label">New Password</label>
-                                            <div class="col-sm-10 password-toggle">
-                                                <input type="password" class="form-control" id="password" name="password" required placeholder="Enter your new password">
-                                                <span class="toggle-icon" onclick="togglePassword('password')">
-                                                    <i class="mdi mdi-eye"></i>
-                                                </span>
-                                                @error('password', 'updatePassword') <span class="error">{{ $message }}</span> @enderror
-                                            </div>
-                                        </div>
-
-                                        <div class="form-group row">
-                                            <label for="password_confirmation" class="col-sm-2 col-form-label">Confirm Password</label>
-                                            <div class="col-sm-10 password-toggle">
-                                                <input type="password" class="form-control" id="password_confirmation" name="password_confirmation" required placeholder="Confirm your new password">
-                                                <span class="toggle-icon" onclick="togglePassword('password_confirmation')">
-                                                    <i class="mdi mdi-eye"></i>
-                                                </span>
-                                            </div>
-                                        </div>
-
-                                        <div class="form-group row">
-                                            <div class="col-sm-12 text-right">
-                                                <button type="submit" class="btn btn-success">Update Password</button>
-
-                                                @if (session('status') === 'password-updated')
-                                                    <span class="text-success ml-2">Password updated successfully!</span>
-                                                @endif
-                                            </div>
-                                        </div>
-                                    </form>
-                                </div>
-
-                                <!-- Delete Account Section -->
-                                <div class="section-divider">
-                                    <h4 class="mt-0 header-title mb-4">Delete Account</h4>
-                                    <div class="delete-warning">
-                                        Warning: This action cannot be undone. All your data will be permanently deleted.
-                                    </div>
-
-                                    <form action="{{ route('profile.destroy') }}" method="POST" onsubmit="return confirm('Are you sure you want to delete your account? This action cannot be undone.');">
-                                        @csrf
-                                        @method('delete')
-
-                                        <div class="form-group row">
-                                            <label for="delete_password" class="col-sm-2 col-form-label">Password</label>
-                                            <div class="col-sm-10 password-toggle">
-                                                <input type="password" class="form-control" id="delete_password" name="password" required placeholder="Enter your password to confirm">
-                                                <span class="toggle-icon" onclick="togglePassword('delete_password')">
-                                                    <i class="mdi mdi-eye"></i>
-                                                </span>
-                                                @error('password', 'userDeletion') <span class="error">{{ $message }}</span> @enderror
-                                            </div>
-                                        </div>
-
-                                        <div class="form-group row">
-                                            <div class="col-sm-12 text-right">
-                                                <button type="submit" class="btn btn-danger">Delete Account</button>
-                                            </div>
-                                        </div>
-                                    </form>
-                                </div>
-                            </div>
-                        </div>
+            <form method="POST" action="{{ route('password.update') }}" class="card card-pad space-y-5">
+                @csrf @method('PUT')
+                <h2 class="card-title">Password</h2>
+                @if (session('status') === 'password-updated')<p class="text-sm text-success" role="status">Password updated.</p>@endif
+                <div>
+                    <label for="f-current" class="label">Current password</label>
+                    <input id="f-current" name="current_password" type="password" autocomplete="current-password" class="input @if ($errors->updatePassword->has('current_password')) input-error @endif">
+                    @if ($errors->updatePassword->has('current_password'))<p class="field-error">{{ $errors->updatePassword->first('current_password') }}</p>@endif
+                </div>
+                <div class="grid gap-5 sm:grid-cols-2">
+                    <div>
+                        <label for="f-new" class="label">New password</label>
+                        <input id="f-new" name="password" type="password" autocomplete="new-password" class="input @if ($errors->updatePassword->has('password')) input-error @endif" aria-describedby="pw-hint">
+                        @if ($errors->updatePassword->has('password'))<p class="field-error">{{ $errors->updatePassword->first('password') }}</p>@else<p id="pw-hint" class="hint">10+ characters, mixed case, a number and a symbol.</p>@endif
+                    </div>
+                    <div>
+                        <label for="f-confirm" class="label">Confirm new password</label>
+                        <input id="f-confirm" name="password_confirmation" type="password" autocomplete="new-password" class="input">
                     </div>
                 </div>
-            </div>
+                <button class="btn-primary">Update password</button>
+            </form>
+
+            @if ($user->isAdmin())
+                <form method="POST" action="{{ route('profile.destroy') }}" class="card card-pad space-y-4 border-danger/40" onsubmit="return confirm('Delete your account permanently?')">
+                    @csrf @method('DELETE')
+                    <h2 class="card-title text-danger">Delete account</h2>
+                    <p class="text-sm text-muted">This removes your account and your orders. The last admin cannot be deleted.</p>
+                    <div class="max-w-xs">
+                        <label for="f-del" class="label">Confirm with your password</label>
+                        <input id="f-del" name="password" type="password" required autocomplete="current-password" class="input">
+                        @if ($errors->userDeletion->has('password'))<p class="field-error">{{ $errors->userDeletion->first('password') }}</p>@endif
+                    </div>
+                    <button class="btn-danger">Delete my account</button>
+                </form>
+            @endif
         </div>
-
-        @include('footer-dash')
-
-        <!-- jQuery  -->
-        <script src="{{asset('admin/assets/js/jquery.min.js')}}"></script>
-        <script src="{{asset('admin/assets/js/bootstrap.bundle.min.js')}}"></script>
-        <script src="{{asset('admin/assets/js/modernizr.min.js')}}"></script>
-        <script src="{{asset('admin/assets/js/waves.js')}}"></script>
-        <script src="{{asset('admin/assets/js/jquery.slimscroll.js')}}"></script>
-
-        <!-- App js -->
-        <script src="{{asset('admin/assets/js/app.js')}}"></script>
-
-        <script>
-            document.addEventListener('DOMContentLoaded', function() {
-                const imageInput = document.getElementById('image');
-                if (imageInput) {
-                    imageInput.addEventListener('change', function() {
-                        if (this.files && this.files[0]) {
-                            const reader = new FileReader();
-
-                            reader.onload = function(e) {
-                                // If there's already an image element
-                                const existingImage = document.querySelector('.profile-image');
-                                if (existingImage) {
-                                    existingImage.src = e.target.result;
-                                }
-                                // If there's a placeholder, replace it with an image
-                                else {
-                                    const placeholder = document.querySelector('.profile-placeholder');
-                                    if (placeholder) {
-                                        const parent = placeholder.parentNode;
-
-                                        const imageDiv = document.createElement('div');
-                                        imageDiv.className = 'current-image';
-
-                                        const img = document.createElement('img');
-                                        img.src = e.target.result;
-                                        img.className = 'profile-image';
-                                        img.alt = 'Profile Preview';
-
-                                        imageDiv.appendChild(img);
-                                        parent.replaceChild(imageDiv, placeholder);
-                                    }
-                                }
-
-                                // Show the submit button when an image is selected
-                                document.querySelector('button[type="submit"]').style.display = 'inline-block';
-                            };
-
-                            reader.readAsDataURL(this.files[0]);
-                        }
-                    });
-                }
-            });
-
-            // Function to toggle password visibility
-            function togglePassword(inputId) {
-                const input = document.getElementById(inputId);
-                const icon = event.currentTarget.querySelector('i');
-
-                if (input.type === 'password') {
-                    input.type = 'text';
-                    icon.classList.remove('mdi-eye');
-                    icon.classList.add('mdi-eye-off');
-                } else {
-                    input.type = 'password';
-                    icon.classList.remove('mdi-eye-off');
-                    icon.classList.add('mdi-eye');
-                }
-            }
-        </script>
-    </body>
-</html>
-
-
+    </div>
+</x-app-layout>

@@ -30,13 +30,13 @@ Route::middleware(['auth', HandleAuthErrors::class])->group(function () {
     Route::get('/search', [SearchController::class, 'search'])->name('search');
     Route::get('/api/search', [SearchController::class, 'apiSearch'])->middleware('throttle:60,1')->name('api.search');
 
-    // Notifications
-    Route::get('/notifications/{notification}/read', [NotificationController::class, 'markAsRead'])->name('notifications.read');
-    Route::get('/notifications/count', [NotificationController::class, 'getUnreadCount'])->name('notifications.count');
-    Route::post('/notifications/mark-all-read', [NotificationController::class, 'markAllAsRead'])->name('notifications.markAllRead');
-
     // Admin only
     Route::middleware(IsAdmin::class)->group(function () {
+        // Activity feed (admin events)
+        Route::get('/notifications/{notification}/read', [NotificationController::class, 'markAsRead'])->name('notifications.read');
+        Route::get('/notifications/count', [NotificationController::class, 'getUnreadCount'])->name('notifications.count');
+        Route::post('/notifications/mark-all-read', [NotificationController::class, 'markAllAsRead'])->name('notifications.markAllRead');
+
         Route::resource('users', UserController::class);
         Route::resource('categories', CategoryController::class);
 

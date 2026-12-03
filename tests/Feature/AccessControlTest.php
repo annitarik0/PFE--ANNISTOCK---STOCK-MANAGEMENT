@@ -74,9 +74,16 @@ class AccessControlTest extends TestCase
 
     public function test_notification_links_cannot_redirect_off_site(): void
     {
-        $user = User::factory()->create();
+        $user = User::factory()->admin()->create();
         $n = \App\Models\Notification::create(['title' => 'x', 'message' => 'x', 'link' => 'https://evil.example/']);
 
         $this->actingAs($user)->get("/notifications/{$n->id}/read")->assertRedirect('/dashboard');
+    }
+
+    public function test_the_activity_feed_is_for_admins_only(): void
+    {
+        $employee = User::factory()->create();
+
+        $this->actingAs($employee)->post('/notifications/mark-all-read')->assertRedirect('/dashboard');
     }
 }

@@ -1,97 +1,25 @@
-<!DOCTYPE html>
-<html lang="en">
-    <head>
-        <meta charset="utf-8" />
-        <meta http-equiv="X-UA-Compatible" content="IE=edge">
-        <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=0, minimal-ui">
-        <title>AnniStock - Dashboard</title>
-        <meta content="Admin Dashboard" name="description" />
-        <meta content="ThemeDesign" name="author" />
-        <meta http-equiv="X-UA-Compatible" content="IE=edge" />
-
-        <!-- App Icons -->
-        <link rel="shortcut icon" href="{{asset('backend/assets/images/img2.jpg.png')}}">
-
-        <!-- morris css -->
-        <link rel="stylesheet" href="../plugins/morris/morris.css">
-
-        <!-- App css -->
-        <link href="{{asset('admin/assets/css/bootstrap.min.css')}}" rel="stylesheet" type="text/css" />
-        <link href="{{asset('admin/assets/css/icons.css')}}" rel="stylesheet" type="text/css" />
-        <link href="{{asset('admin/assets/css/style.css')}}" rel="stylesheet" type="text/css" />
-    </head>
-
-    <body>
-        <div id="preloader">
-            <div id="status">
-                <div class="spinner">
-                    <div class="rect1"></div>
-                    <div class="rect2"></div>
-                    <div class="rect3"></div>
-                    <div class="rect4"></div>
-                    <div class="rect5"></div>
-                </div>
-            </div>
+<x-app-layout :title="$user->name">
+    <a href="{{ route('users.index') }}" class="mb-4 inline-flex items-center gap-2 text-sm text-muted hover:text-cream"><x-icon name="arrow-left" class="h-4 w-4" />Users</a>
+    <div class="mb-7 flex flex-col gap-5 sm:flex-row sm:items-center">
+        <x-avatar :user="$user" size="h-16 w-16 text-lg" />
+        <div class="flex-1">
+            <h1 class="text-3xl font-semibold">{{ $user->name }}</h1>
+            <p class="text-muted">{{ $user->email }} · <span class="capitalize">{{ $user->role }}</span> · joined {{ $user->created_at?->format('M Y') }}</p>
         </div>
-        @include('header-dash')
-        @include('components.notification')
-
-        <div class="user-form-wrapper">
-            <div class="user-view-form">
-                <h2 class="form-title">User Profile</h2>
-
-                <div class="form-group text-center">
-                    @if($user->image)
-                        <img src="{{ asset($user->image) }}" alt="{{ $user->name }}" style="max-width: 150px; height: 150px; border-radius: 50%; object-fit: cover;">
-                    @else
-                        <div style="width: 150px; height: 150px; border-radius: 50%; background-color: #007bff; display: flex; align-items: center; justify-content: center; color: #fff; font-weight: bold; font-size: 60px; margin: 0 auto;">
-                            {{ substr($user->name, 0, 1) }}
-                        </div>
-                    @endif
-                </div>
-
-                <div class="form-group">
-                    <label>Full Name</label>
-                    <div class="form-control-static">{{ $user->name }}</div>
-                </div>
-
-                <div class="form-group">
-                    <label>Email</label>
-                    <div class="form-control-static">{{ $user->email }}</div>
-                </div>
-
-                <div class="form-group">
-                    <label>Created At</label>
-                    <div class="form-control-static">{{ $user->created_at->format('M d, Y') }}</div>
-                </div>
-
-                <div class="form-group">
-                    <label>Last Updated</label>
-                    <div class="form-control-static">{{ $user->updated_at->format('M d, Y') }}</div>
-                </div>
-
-                <div class="form-actions">
-                    <a href="{{ route('users.edit', $user->id) }}" class="btn btn-primary">Edit User</a>
-                    <a href="{{ route('users.index') }}" class="btn btn-secondary">Back to Users</a>
-
-                    <form action="{{ route('users.destroy', $user->id) }}" method="POST" style="display: inline-block;">
-                        @csrf
-                        @method('DELETE')
-                        <button type="submit" class="btn btn-danger" onclick="return confirm('Are you sure you want to delete this user?')">Delete User</button>
-                    </form>
-                </div>
-            </div>
-        </div>
-
-        @include('footer-dash')
-
-        <script src="{{asset('admin/assets/js/jquery.min.js')}}"></script>
-        <script src="{{asset('admin/assets/js/bootstrap.bundle.min.js')}}"></script>
-        <script src="{{asset('admin/assets/js/modernizr.min.js')}}"></script>
-        <script src="{{asset('admin/assets/js/waves.js')}}"></script>
-        <script src="{{asset('admin/assets/js/jquery.slimscroll.js')}}"></script>
-
-        <!-- App js -->
-        <script src="{{asset('admin/assets/js/app.js')}}"></script>
-    </body>
-</html>
+        <a href="{{ route('users.edit', $user) }}" class="btn-secondary"><x-icon name="edit" class="h-4 w-4" />Edit</a>
+    </div>
+    <section class="card card-pad" aria-labelledby="u-orders">
+        <h2 id="u-orders" class="card-title">Recent orders <span class="text-muted">({{ $user->orders_count }})</span></h2>
+        <ul class="mt-4 divide-y divide-line/60">
+            @forelse ($orders as $o)
+                <li><a href="{{ route('orders.show', $o) }}" class="flex items-center gap-3 rounded-lg px-2 py-3 hover:bg-raised/50">
+                    <span class="flex-1 text-cream">{{ $o->getDisplayName() }} <span class="text-xs text-muted">· {{ $o->created_at->format('d M Y') }}</span></span>
+                    <span class="tabular-nums">${{ number_format($o->total_amount, 2) }}</span>
+                    <x-status-badge :status="$o->status" />
+                </a></li>
+            @empty
+                <li><x-empty-state icon="cart" title="No orders yet" /></li>
+            @endforelse
+        </ul>
+    </section>
+</x-app-layout>
