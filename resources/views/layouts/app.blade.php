@@ -97,7 +97,7 @@
                 <div class="relative hidden xl:block" x-data="quickSearch" @click.outside="open = false">
                     <form action="{{ route('search') }}" method="GET" role="search">
                         <label for="quick-search" class="sr-only">Search products, orders{{ $isAdmin ? ', categories and users' : '' }}</label>
-                        <x-icon name="search" class="pointer-events-none absolute left-3.5 top-1/2 h-4 w-4 -translate-y-1/2 text-muted" />
+                        <x-icon name="search" class="pointer-events-none absolute left-3.5 top-1/2 z-10 h-4 w-4 -translate-y-1/2 text-muted" />
                         <input id="quick-search" name="q" type="search" autocomplete="off" placeholder="Search…" x-model="q" @input="fetch()"
                                @keydown.arrow-down.prevent="move(1)" @keydown.arrow-up.prevent="move(-1)" @keydown.enter.prevent="go()"
                                role="combobox" aria-autocomplete="list" aria-controls="quick-search-list" :aria-expanded="open.toString()" :aria-activedescendant="active >= 0 ? 'qs-' + active : null"
