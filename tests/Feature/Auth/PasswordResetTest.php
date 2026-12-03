@@ -3,7 +3,7 @@
 namespace Tests\Feature\Auth;
 
 use App\Models\User;
-use Illuminate\Auth\Notifications\ResetPassword;
+use App\Notifications\CustomResetPasswordNotification as ResetPassword;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Facades\Notification;
 use Tests\TestCase;
@@ -59,8 +59,8 @@ class PasswordResetTest extends TestCase
             $response = $this->post('/reset-password', [
                 'token' => $notification->token,
                 'email' => $user->email,
-                'password' => 'password',
-                'password_confirmation' => 'password',
+                'password' => 'New-Passw0rd!',
+                'password_confirmation' => 'New-Passw0rd!',
             ]);
 
             $response
@@ -69,5 +69,27 @@ class PasswordResetTest extends TestCase
 
             return true;
         });
+    }
+
+    public function test_password_cannot_be_reset_with_an_invalid_token(): void
+    {
+        $user = User::factory()->create();
+
+        $this->post('/reset-password', [
+            'token' => 'not-a-real-token',
+            'email' => $user->email,
+            'password' => 'New-Passw0rd!',
+            'password_confirmation' => 'New-Passw0rd!',
+        ])->assertSessionHasErrors('email');
+
+        $this->assertGuest();
+        $this->assertTrue(\Illuminate\Support\Facades\Hash::check('password', $user->fresh()->password));
+    }
+
+    public function test_reset_link_request_does_not_reveal_unknown_emails(): void
+    {
+        $this->post('/forgot-password', ['email' => 'nobody@example.com'])
+            ->assertSessionHasNoErrors()
+            ->assertSessionHas('status');
     }
 }

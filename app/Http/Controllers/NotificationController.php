@@ -7,40 +7,30 @@ use Illuminate\Http\Request;
 
 class NotificationController extends Controller
 {
-    public function markAsRead($id)
+    public function markAsRead(Notification $notification)
     {
-        $notification = Notification::findOrFail($id);
-        $notification->is_read = true;
-        $notification->save();
+        $notification->update(['is_read' => true]);
 
-        // Check if the link exists and is valid
-        if ($notification->link) {
-            try {
-                // Try to parse the URL to see if it's valid
-                $url = parse_url($notification->link);
-                return redirect($notification->link);
-            } catch (\Exception $e) {
-                // If there's an error, redirect to dashboard
-                return redirect()->route('dashboard');
-            }
+        // Only follow links that stay on this site.
+        $link = $notification->link;
+        if ($link && str_starts_with($link, '/') && ! str_starts_with($link, '//')) {
+            return redirect($link);
         }
 
-        // Default redirect to dashboard
         return redirect()->route('dashboard');
     }
 
     public function getUnreadCount()
     {
-        $count = Notification::where('is_read', false)->count();
-        return response()->json(['count' => $count]);
+        return response()->json(['count' => Notification::where('is_read', false)->count()]);
     }
 
-    public function markAllAsRead()
+    public function markAllAsRead(Request $request)
     {
-        // Mark all unread notifications as read
         Notification::where('is_read', false)->update(['is_read' => true]);
 
-        return response()->json(['success' => true]);
+        return $request->expectsJson()
+            ? response()->json(['success' => true])
+            : back()->with('success', 'All notifications marked as read.');
     }
 }
-

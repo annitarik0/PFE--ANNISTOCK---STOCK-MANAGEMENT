@@ -2,33 +2,38 @@
 
 namespace Database\Seeders;
 
-use Illuminate\Database\Console\Seeds\WithoutModelEvents;
-use Illuminate\Database\Seeder;
 use App\Models\User;
-use Illuminate\Support\Facades\Hash;
+use Illuminate\Database\Seeder;
+use Illuminate\Support\Str;
 
+/**
+ * Creates the first admin from ADMIN_EMAIL / ADMIN_PASSWORD in .env.
+ * With no password set, a random one is generated and printed once.
+ */
 class AdminUserSeeder extends Seeder
 {
-    /**
-     * Run the database seeds.
-     */
     public function run(): void
     {
-        // Delete all existing users
-        User::truncate();
+        $email = env('ADMIN_EMAIL', 'admin@annistock.test');
 
-        // Create admin user
+        if (User::where('email', $email)->exists()) {
+            $this->command?->info("Admin {$email} already exists, skipped.");
+
+            return;
+        }
+
+        $password = env('ADMIN_PASSWORD') ?: Str::password(16);
+
         User::create([
-            'name' => 'admin',
-            'email' => 'admin@gmail.com',
-            'password' => Hash::make('123456'),
+            'name' => 'Admin',
+            'email' => $email,
+            'password' => $password,
             'role' => 'admin',
-            'created_at' => now(),
-            'updated_at' => now()
         ]);
 
-        $this->command->info('All users have been deleted and a new admin user has been created.');
-        $this->command->info('Email: admin@gmail.com');
-        $this->command->info('Password: 123456');
+        $this->command?->info("Admin created: {$email}");
+        if (! env('ADMIN_PASSWORD')) {
+            $this->command?->warn("Generated password (shown once): {$password}");
+        }
     }
 }

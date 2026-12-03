@@ -32,15 +32,16 @@ The following custom Artisan commands are available to help with development and
 ### Create Admin User
 
 ```
-php artisan app:create-admin [--force]
+php artisan app:create-admin --email=you@example.com
 ```
 
-Creates an admin user with the following credentials:
-- Email: admin@gmail.com
-- Password: 123456
+Creates an admin account. The password is read from `ADMIN_PASSWORD` in `.env`; if that is empty, a random password is generated and printed once. No default credentials ship with the project.
 
-Options:
-- `--force`: Force creation even if it means deleting existing users
+To give an existing account a new random password:
+
+```
+php artisan app:reset-admin-password you@example.com
+```
 
 ### Create Test Data
 

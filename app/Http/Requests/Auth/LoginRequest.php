@@ -41,47 +41,14 @@ class LoginRequest extends FormRequest
     {
         $this->ensureIsNotRateLimited();
 
-        // Log authentication attempt details
-        \Log::info('Authentication attempt details', [
-            'email' => $this->input('email'),
-            'remember' => $this->boolean('remember')
-        ]);
-
-        // Try to authenticate with credentials
-        $credentials = $this->only('email', 'password');
-        \Log::info('Attempting authentication with credentials', ['email' => $credentials['email']]);
-
-        // Check if the user exists
-        $user = \App\Models\User::where('email', $this->input('email'))->first();
-        if (!$user) {
-            RateLimiter::hit($this->throttleKey());
-            \Log::error('User not found during authentication', ['email' => $this->input('email')]);
-            throw ValidationException::withMessages([
-                'email' => 'The provided email does not exist in our records.',
-            ]);
-        }
-
-        // Attempt authentication
-        if (!Auth::attempt($credentials, $this->boolean('remember'))) {
+        if (! Auth::attempt($this->only('email', 'password'), $this->boolean('remember'))) {
             RateLimiter::hit($this->throttleKey());
 
-            // Log authentication failure
-            \Log::error('Authentication failed for user - password mismatch', [
-                'email' => $this->input('email'),
-                'user_id' => $user->id
-            ]);
-
+            // One message for unknown email and wrong password, so accounts cannot be discovered.
             throw ValidationException::withMessages([
-                'password' => 'The provided password is incorrect.',
+                'email' => trans('auth.failed'),
             ]);
         }
-
-        // Log successful authentication
-        \Log::info('Authentication successful', [
-            'email' => $this->input('email'),
-            'user_id' => Auth::id(),
-            'user_role' => Auth::check() && is_object(Auth::user()) ? Auth::user()->role : 'unknown'
-        ]);
 
         RateLimiter::clear($this->throttleKey());
     }
@@ -93,8 +60,7 @@ class LoginRequest extends FormRequest
      */
     public function ensureIsNotRateLimited(): void
     {
-        // Reduced from 5 to 3 attempts for better security
-        if (! RateLimiter::tooManyAttempts($this->throttleKey(), 3)) {
+        if (! RateLimiter::tooManyAttempts($this->throttleKey(), 5)) {
             return;
         }
 
@@ -102,13 +68,7 @@ class LoginRequest extends FormRequest
 
         $seconds = RateLimiter::availableIn($this->throttleKey());
 
-        // Log potential brute force attempts
-        \Log::warning('Login rate limit exceeded', [
-            'email' => $this->input('email'),
-            'ip' => $this->ip(),
-            'user_agent' => $this->header('User-Agent'),
-            'lockout_seconds' => $seconds
-        ]);
+        \Log::warning('Login rate limit exceeded', ['ip' => $this->ip()]);
 
         throw ValidationException::withMessages([
             'email' => trans('auth.throttle', [
@@ -119,15 +79,11 @@ class LoginRequest extends FormRequest
     }
 
     /**
-     * Get the rate limiting throttle key for the request.
+     * Throttle per email and IP. The user agent is not part of the key, since a
+     * client can change it freely.
      */
     public function throttleKey(): string
     {
-        // Include user agent hash in the throttle key for better security
-        $userAgent = $this->header('User-Agent') ?? 'unknown';
-        $userAgentHash = substr(md5($userAgent), 0, 8);
-
-        return Str::transliterate(Str::lower($this->input('email')).'|'.$this->ip().'|'.$userAgentHash);
+        return Str::transliterate(Str::lower($this->string('email')).'|'.$this->ip());
     }
 }
-
