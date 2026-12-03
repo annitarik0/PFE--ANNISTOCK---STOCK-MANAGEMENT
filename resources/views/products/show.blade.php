@@ -68,7 +68,7 @@
                                     <td>@include('stock._type', ['type' => $m->type])</td>
                                     <td class="text-cream">
                                         {{ $m->reason }}
-                                        @if ($m->order)<a href="{{ route('orders.show', $m->order) }}" class="ml-1 text-gold hover:underline">{{ $m->order->getDisplayName() }}</a>@endif
+                                        @if ($m->order)<a href="{{ route('orders.show', $m->order) }}" class="ml-1 text-gold underline decoration-gold/50 underline-offset-2 hover:decoration-gold">{{ $m->order->getDisplayName() }}</a>@endif
                                     </td>
                                     <td class="text-muted">{{ $m->user?->name ?? '—' }}</td>
                                     <td class="text-right font-semibold tabular-nums {{ $m->quantity >= 0 ? 'text-success' : 'text-danger' }}">{{ $m->quantity > 0 ? '+' : '' }}{{ $m->quantity }}</td>

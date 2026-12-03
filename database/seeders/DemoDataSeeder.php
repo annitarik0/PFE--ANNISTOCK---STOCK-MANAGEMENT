@@ -44,6 +44,8 @@ class DemoDataSeeder extends Seeder
             'Packaging' => [['Cardboard box M', 1.20, 380, 100], ['Packing tape', 2.60, 9, 30], ['Bubble wrap roll', 15.00, 18, 5]],
         ];
 
+        // Opening stock is dated before the first demo order.
+        Carbon::setTestNow(now()->subMonths(6));
         foreach ($catalog as $categoryName => $items) {
             $category = Category::firstOrCreate(['name' => $categoryName], ['slug' => Str::slug($categoryName)]);
             foreach ($items as [$name, $price, $qty, $min]) {
@@ -54,6 +56,8 @@ class DemoDataSeeder extends Seeder
                 $stock->recordOpening($product, $admin);
             }
         }
+
+        Carbon::setTestNow();
 
         // Orders spread over the last months, then bring stock to the target levels.
         $products = Product::all();

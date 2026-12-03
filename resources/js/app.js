@@ -78,14 +78,14 @@ const builders = {
     trend(el, d) {
         const ctx = el.getContext('2d');
         const fill = ctx.createLinearGradient(0, 0, 0, el.clientHeight || 260);
-        fill.addColorStop(0, 'rgba(212, 168, 75, 0.55)');
-        fill.addColorStop(1, 'rgba(212, 168, 75, 0.05)');
+        fill.addColorStop(0, 'rgba(212, 168, 75, 0.9)');
+        fill.addColorStop(1, 'rgba(212, 168, 75, 0.25)');
         return {
             data: {
                 labels: d.labels,
                 datasets: [
                     { type: 'bar', label: 'Revenue', data: d.revenue, backgroundColor: fill, borderColor: window.palette.gold, borderWidth: 1, borderRadius: 6, yAxisID: 'y', maxBarThickness: 38 },
-                    { type: 'line', label: 'Orders', data: d.orders, borderColor: window.palette.cream, backgroundColor: window.palette.cream, tension: 0.35, pointRadius: 3, pointHoverRadius: 5, borderWidth: 2, yAxisID: 'y1' },
+                    { type: 'line', label: 'Orders', data: d.orders, borderColor: window.palette.cream, backgroundColor: window.palette.cream, cubicInterpolationMode: 'monotone', pointRadius: 3, pointHoverRadius: 5, borderWidth: 2, yAxisID: 'y1' },
                 ],
             },
             options: {

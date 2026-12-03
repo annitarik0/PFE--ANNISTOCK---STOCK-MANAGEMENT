@@ -16,7 +16,7 @@
             @foreach ([null => ['All', $counts['all']], 'available' => ['In stock', null], 'low' => ['Low stock', $counts['low']], 'out' => ['Out of stock', $counts['out']]] as $key => [$label, $count])
                 <a href="{{ route('products.index', array_filter(['stock' => $key ?: null, 'category' => $categoryId, 'q' => $term ?: null])) }}"
                    class="chip" @if ($filter === ($key ?: null)) aria-current="true" @endif>
-                    {{ $label }}@if (! is_null($count))<span class="tabular-nums opacity-80">{{ $count }}</span>@endif
+                    {{ $label }}@if (! is_null($count))<span class="tabular-nums">{{ $count }}</span>@endif
                 </a>
             @endforeach
         </nav>

@@ -86,13 +86,13 @@
                     <x-icon name="search" class="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-muted" />
                     <input id="quick-search" name="q" type="search" autocomplete="off" placeholder="Search…" x-model="q" @input="fetch()"
                            @keydown.arrow-down.prevent="move(1)" @keydown.arrow-up.prevent="move(-1)" @keydown.enter.prevent="go()"
-                           role="combobox" aria-autocomplete="list" aria-controls="quick-search-list" :aria-expanded="open.toString()"
+                           role="combobox" aria-autocomplete="list" aria-controls="quick-search-list" :aria-expanded="open.toString()" :aria-activedescendant="active >= 0 ? 'qs-' + active : null"
                            class="input h-10 rounded-full border-line bg-well py-0 pl-9 pr-4">
                 </form>
                 <ul id="quick-search-list" x-cloak x-show="open" role="listbox"
                     class="absolute left-0 right-0 top-12 z-30 max-h-80 overflow-y-auto rounded-xl border border-line bg-surface p-1.5 shadow-card">
                     <template x-for="(r, i) in results" :key="r.url">
-                        <li role="option" :aria-selected="(i === active).toString()">
+                        <li role="option" :id="'qs-' + i" :aria-selected="(i === active).toString()">
                             <a :href="r.url" class="flex items-center gap-3 rounded-lg px-3 py-2 text-sm" :class="i === active ? 'bg-raised' : 'hover:bg-raised/60'">
                                 <span class="w-16 shrink-0 text-xs font-semibold uppercase tracking-wider text-gold" x-text="r.type"></span>
                                 <span class="min-w-0 flex-1 truncate text-cream" x-text="r.title"></span>

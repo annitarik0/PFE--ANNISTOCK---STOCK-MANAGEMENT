@@ -30,7 +30,7 @@
             ['My orders', $kpis['orders'], $kpis['pending'] . ' still open', 'cart', 'text-info', route('orders.index')],
         ];
     @endphp
-    <section aria-label="Key figures" class="grid gap-4 sm:grid-cols-2 {{ $isAdmin ? 'xl:grid-cols-5' : 'xl:grid-cols-4' }}">
+    <section aria-label="Key figures" class="grid grid-cols-2 gap-3 sm:gap-4 {{ $isAdmin ? 'xl:grid-cols-5' : 'xl:grid-cols-4' }}">
         @foreach ($cards as [$label, $value, $sub, $icon, $tone, $href])
             <a href="{{ $href }}" class="card group relative overflow-hidden p-5 transition hover:border-gold/50">
                 <div class="flex items-start justify-between">
