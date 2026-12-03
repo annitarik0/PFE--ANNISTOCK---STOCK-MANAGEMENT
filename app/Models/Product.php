@@ -2,69 +2,86 @@
 
 namespace App\Models;
 
+use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
+use Illuminate\Database\Eloquent\Relations\HasMany;
 
 class Product extends Model
 {
     use HasFactory;
 
-    /**
-     * The attributes that are mass assignable.
-     *
-     * @var array
-     */
-    protected $fillable = [
-        'name',
-        'price',
-        'category_id',
-        // Removed 'category' as it doesn't exist in the database
-        'quantity',
-        'image',
-        'description'
-        // Removed 'min_stock' as it doesn't exist in the database
-    ];
+    public const DEFAULT_MIN_STOCK = 10;
 
-    /**
-     * The attributes that should be cast.
-     *
-     * @var array
-     */
+    protected $fillable = ['name', 'price', 'category_id', 'quantity', 'min_stock', 'image', 'description'];
+
     protected $casts = [
-        'price' => 'decimal:2', // Ensures price is always treated as decimal
-        'quantity' => 'integer'
+        'price' => 'decimal:2',
+        'quantity' => 'integer',
+        'min_stock' => 'integer',
     ];
 
-    /**
-     * Relationship to Category
-     */
-    public function category():BelongsTo
+    protected $attributes = [
+        'min_stock' => self::DEFAULT_MIN_STOCK,
+    ];
+
+    public function category(): BelongsTo
     {
         return $this->belongsTo(Category::class);
     }
 
-    /**
-     * Accessor for formatted price
-     */
-    public function getFormattedPriceAttribute()
+    public function movements(): HasMany
     {
-        return '$' . number_format($this->price, 2);
+        return $this->hasMany(StockMovement::class)->latest('id');
+    }
+
+    public function orderItems(): HasMany
+    {
+        return $this->hasMany(OrderItem::class);
+    }
+
+    public function getFormattedPriceAttribute(): string
+    {
+        return '$' . number_format((float) $this->price, 2);
     }
 
     /**
-     * Scope for available products (quantity > 0)
+     * The single low-stock rule: in stock, but below the product's own minimum.
      */
-    public function scopeAvailable($query)
+    public function scopeLowStock(Builder $query): Builder
+    {
+        return $query->where('quantity', '>', 0)->whereColumn('quantity', '<', 'min_stock');
+    }
+
+    public function scopeOutOfStock(Builder $query): Builder
+    {
+        return $query->where('quantity', '<=', 0);
+    }
+
+    public function scopeAvailable(Builder $query): Builder
     {
         return $query->where('quantity', '>', 0);
     }
 
-    /**
-     * Scope for expensive products (price > $100)
-     */
-    public function scopeExpensive($query)
+    public function isOutOfStock(): bool
     {
-        return $query->where('price', '>', 100);
+        return $this->quantity <= 0;
+    }
+
+    public function isLowStock(): bool
+    {
+        return $this->quantity > 0 && $this->quantity < $this->min_stock;
+    }
+
+    /** One of: out, low, ok. */
+    public function getStockStatusAttribute(): string
+    {
+        return $this->isOutOfStock() ? 'out' : ($this->isLowStock() ? 'low' : 'ok');
+    }
+
+    public function getImageUrlAttribute(): ?string
+    {
+        return $this->image ? asset($this->image) : null;
     }
 }
