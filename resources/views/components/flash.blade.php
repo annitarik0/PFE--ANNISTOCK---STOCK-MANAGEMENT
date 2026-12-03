@@ -12,8 +12,8 @@ $icon = ['success' => 'check', 'error' => 'alert', 'warning' => 'alert', 'status
     <div x-data="{ show: true }" x-show="show" role="{{ $type === 'error' ? 'alert' : 'status' }}"
          class="mb-5 flex items-start gap-3 rounded-xl border px-4 py-3 text-sm {{ $tone[$type] }}">
         <x-icon :name="$icon[$type]" class="mt-0.5 h-4 w-4 shrink-0" />
-        <p class="flex-1 text-cream">{{ $message }}</p>
-        <button type="button" @click="show = false" class="-m-1 rounded p-1 text-muted hover:text-cream" aria-label="Dismiss message">
+        <p class="flex-1 text-fg">{{ $message }}</p>
+        <button type="button" @click="show = false" class="-m-1 rounded p-1 text-muted hover:text-fg" aria-label="Dismiss message">
             <x-icon name="x" class="h-4 w-4" />
         </button>
     </div>
@@ -21,6 +21,6 @@ $icon = ['success' => 'check', 'error' => 'alert', 'warning' => 'alert', 'status
 @if ($errors->any() && ($errors->has('order') || $errors->has('status')))
     <div role="alert" class="mb-5 flex items-start gap-3 rounded-xl border border-danger/40 bg-danger/10 px-4 py-3 text-sm">
         <x-icon name="alert" class="mt-0.5 h-4 w-4 shrink-0 text-danger" />
-        <p class="text-cream">{{ $errors->first('order') ?: $errors->first('status') }}</p>
+        <p class="text-fg">{{ $errors->first('order') ?: $errors->first('status') }}</p>
     </div>
 @endif

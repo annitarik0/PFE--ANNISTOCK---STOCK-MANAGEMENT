@@ -1,6 +1,6 @@
 @php($editing = $category->exists)
 <x-app-layout :title="$editing ? 'Edit category' : 'Add category'">
-    <a href="{{ route('categories.index') }}" class="mb-4 inline-flex items-center gap-2 text-sm text-muted hover:text-cream"><x-icon name="arrow-left" class="h-4 w-4" />Categories</a>
+    <a href="{{ route('categories.index') }}" class="mb-4 inline-flex items-center gap-2 text-sm text-muted hover:text-fg"><x-icon name="arrow-left" class="h-4 w-4" />Categories</a>
     <x-page-header :title="$editing ? 'Edit category' : 'Add category'" eyebrow="Catalog" />
     <div class="max-w-xl space-y-6">
         <form method="POST" action="{{ $editing ? route('categories.update', $category) : route('categories.store') }}" class="card card-pad space-y-5">

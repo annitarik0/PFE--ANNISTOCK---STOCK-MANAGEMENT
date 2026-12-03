@@ -1,17 +1,26 @@
 @php
     $user = auth()->user();
     $isAdmin = $user->isAdmin();
-    $nav = [
+    $nav = $isAdmin ? [
         ['Overview', 'dashboard', 'dashboard', ['dashboard']],
         ['Products', 'products.index', 'box', ['products.*', 'stock.create']],
-        ['New order', 'orders.create', 'plus', ['orders.create']],
-        [$isAdmin ? 'Orders' : 'My orders', 'orders.index', 'cart', ['orders.index', 'orders.show', 'orders.my']],
-    ];
-    $adminNav = [
-        ['Stock movements', 'stock.index', 'history', ['stock.index']],
+        ['Orders', 'orders.index', 'cart', ['orders.index', 'orders.show', 'orders.my', 'orders.create']],
+        ['Stock', 'stock.index', 'history', ['stock.index']],
         ['Categories', 'categories.index', 'tag', ['categories.*']],
         ['Users', 'users.index', 'users', ['users.*']],
+    ] : [
+        ['Overview', 'dashboard', 'dashboard', ['dashboard']],
+        ['Products', 'products.index', 'box', ['products.*']],
+        ['New order', 'orders.create', 'plus', ['orders.create']],
+        ['My orders', 'orders.index', 'cart', ['orders.index', 'orders.show', 'orders.my']],
     ];
+    $rail = array_values(array_filter([
+        ['Search', 'search', 'search', ['search']],
+        ['New order', 'orders.create', 'plus', ['orders.create']],
+        $isAdmin ? ['Add product', 'products.create', 'box', ['products.create']] : null,
+        ['Low stock', 'products.index', 'alert', [], ['stock' => 'low']],
+        ['Profile', 'profile.edit', 'user', ['profile.*']],
+    ]));
 @endphp
 <!DOCTYPE html>
 <html lang="{{ str_replace('_', '-', app()->getLocale()) }}" class="h-full">
@@ -19,117 +28,121 @@
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <meta name="csrf-token" content="{{ csrf_token() }}">
-    <meta name="theme-color" content="#0B1220">
+    <meta name="theme-color" content="#F4F3F0">
     <title>{{ $title ? $title . ' · ' : '' }}ANNISTOCK</title>
     <link rel="icon" href="{{ asset('favicon.svg') }}" type="image/svg+xml">
     @vite(['resources/css/app.css', 'resources/js/app.js'])
     @stack('head')
 </head>
-<body class="h-full" x-data="{ nav: false }" @keydown.escape.window="nav = false">
-    <a href="#main" class="sr-only focus:not-sr-only focus:fixed focus:left-4 focus:top-4 focus:z-50 focus:rounded-lg focus:bg-gold focus:px-4 focus:py-2 focus:text-ink">Skip to content</a>
+<body class="min-h-full" x-data="{ nav: false }" @keydown.escape.window="nav = false">
+    <a href="#main" class="sr-only focus:not-sr-only focus:fixed focus:left-4 focus:top-4 focus:z-50 focus:rounded-full focus:bg-fg focus:px-4 focus:py-2 focus:text-white">Skip to content</a>
 
-    {{-- Mobile overlay --}}
-    <div x-cloak x-show="nav" x-transition.opacity class="fixed inset-0 z-30 bg-ink/80 backdrop-blur-sm lg:hidden" @click="nav = false"></div>
-
-    {{-- Sidebar --}}
-    <aside id="sidebar" class="fixed inset-y-0 left-0 z-40 flex w-72 -translate-x-full flex-col border-r border-line bg-well transition-transform duration-200 lg:translate-x-0"
-           :class="nav && 'translate-x-0'" aria-label="Main navigation">
-        <div class="flex h-16 items-center justify-between px-5">
-            <a href="{{ route('dashboard') }}" class="rounded-lg"><x-logo /></a>
-            <button type="button" class="btn-ghost -mr-2 px-2 lg:hidden" @click="nav = false" aria-label="Close menu"><x-icon name="x" /></button>
+    {{-- Mobile drawer --}}
+    <div x-cloak x-show="nav" x-transition.opacity class="fixed inset-0 z-30 bg-fg/20 backdrop-blur-sm lg:hidden" @click="nav = false"></div>
+    <aside id="drawer" x-cloak x-show="nav" x-transition:enter="transition duration-300 ease-out" x-transition:enter-start="-translate-x-full" x-transition:leave="transition duration-200 ease-in" x-transition:leave-end="-translate-x-full"
+           class="fixed inset-y-3 left-3 z-40 flex w-72 flex-col rounded-card bg-white/90 p-4 shadow-lift backdrop-blur-xl lg:hidden" aria-label="Main navigation">
+        <div class="flex items-center justify-between">
+            <a href="{{ route('dashboard') }}" class="rounded-full"><x-logo size="sm" /></a>
+            <button type="button" class="rail-btn" @click="nav = false" aria-label="Close menu"><x-icon name="x" /></button>
         </div>
-        <div class="gold-rule mx-5"></div>
-
-        <nav class="flex-1 space-y-1 overflow-y-auto px-3 py-5">
+        <form action="{{ route('search') }}" method="GET" role="search" class="relative mt-5">
+            <label for="drawer-search" class="sr-only">Search</label>
+            <x-icon name="search" class="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-muted" />
+            <input id="drawer-search" name="q" type="search" placeholder="Search…" class="input rounded-full pl-9">
+        </form>
+        <nav class="mt-4 flex-1 space-y-1 overflow-y-auto">
             @foreach ($nav as [$label, $route, $icon, $patterns])
                 <a href="{{ route($route) }}" class="nav-link" @if (request()->routeIs(...$patterns)) aria-current="page" @endif>
-                    <x-icon :name="$icon" />
-                    <span class="flex-1">{{ $label }}</span>
+                    <x-icon :name="$icon" class="h-4 w-4" /><span class="flex-1">{{ $label }}</span>
                     @if ($route === 'products.index' && $shellLowStock > 0)
-                        <span class="rounded-full bg-warning/15 px-2 py-0.5 text-xs font-semibold text-warning" title="Products low or out of stock">{{ $shellLowStock }}<span class="sr-only"> need restocking</span></span>
+                        <span class="rounded-full bg-accent-bright/15 px-2 text-xs font-semibold text-accent">{{ $shellLowStock }}</span>
                     @endif
                 </a>
             @endforeach
-
-            @if ($isAdmin)
-                <p class="eyebrow px-3 pb-2 pt-6">Administration</p>
-                @foreach ($adminNav as [$label, $route, $icon, $patterns])
-                    <a href="{{ route($route) }}" class="nav-link" @if (request()->routeIs(...$patterns)) aria-current="page" @endif>
-                        <x-icon :name="$icon" />
-                        <span>{{ $label }}</span>
-                    </a>
-                @endforeach
-            @endif
         </nav>
-
-        <div class="border-t border-line p-3">
-            <a href="{{ route('profile.edit') }}" class="flex items-center gap-3 rounded-lg p-2 hover:bg-raised/60">
-                <x-avatar :user="$user" />
-                <span class="min-w-0 flex-1">
-                    <span class="block truncate text-sm font-semibold text-cream">{{ $user->name }}</span>
-                    <span class="block text-xs capitalize text-muted">{{ $user->role }}</span>
-                </span>
-            </a>
-        </div>
+        <form method="POST" action="{{ route('logout') }}" class="border-t border-line pt-3">@csrf
+            <button class="nav-link w-full"><x-icon name="logout" class="h-4 w-4" />Sign out</button>
+        </form>
     </aside>
 
-    <div class="flex min-h-full flex-col lg:pl-72">
+    <div class="mx-auto flex min-h-screen max-w-[1440px] flex-col px-3 sm:px-5 lg:px-6">
         {{-- Top bar --}}
-        <header class="sticky top-0 z-20 flex h-16 items-center gap-3 border-b border-line bg-ink/85 px-4 backdrop-blur sm:px-6 lg:px-8">
-            <button type="button" class="btn-ghost -ml-2 px-2 lg:hidden" @click="nav = true" aria-label="Open menu" aria-controls="sidebar" :aria-expanded="nav.toString()">
+        <header class="rise sticky top-0 z-20 bg-gradient-to-b from-canvas via-canvas/80 to-transparent -mx-3 flex h-[72px] items-center gap-3 px-3 sm:-mx-5 sm:px-5 lg:-mx-6 lg:px-6">
+            <button type="button" class="rail-btn glass lg:hidden" @click="nav = true" aria-label="Open menu" aria-controls="drawer" :aria-expanded="nav.toString()">
                 <x-icon name="menu" />
             </button>
+            <a href="{{ route('dashboard') }}" class="glass flex h-11 items-center rounded-full py-1 pl-1 pr-4 shadow-card">
+                <x-logo size="sm" class="[&>svg]:h-9 [&>svg]:w-9" />
+            </a>
 
-            <div class="relative max-w-md flex-1" x-data="quickSearch" @click.outside="open = false">
-                <form action="{{ route('search') }}" method="GET" role="search">
-                    <label for="quick-search" class="sr-only">Search products, orders{{ $isAdmin ? ', categories and users' : '' }}</label>
-                    <x-icon name="search" class="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-muted" />
-                    <input id="quick-search" name="q" type="search" autocomplete="off" placeholder="Search…" x-model="q" @input="fetch()"
-                           @keydown.arrow-down.prevent="move(1)" @keydown.arrow-up.prevent="move(-1)" @keydown.enter.prevent="go()"
-                           role="combobox" aria-autocomplete="list" aria-controls="quick-search-list" :aria-expanded="open.toString()" :aria-activedescendant="active >= 0 ? 'qs-' + active : null"
-                           class="input h-10 rounded-full border-line bg-well py-0 pl-9 pr-4">
-                </form>
-                <ul id="quick-search-list" x-cloak x-show="open" role="listbox"
-                    class="absolute left-0 right-0 top-12 z-30 max-h-80 overflow-y-auto rounded-xl border border-line bg-surface p-1.5 shadow-card">
-                    <template x-for="(r, i) in results" :key="r.url">
-                        <li role="option" :id="'qs-' + i" :aria-selected="(i === active).toString()">
-                            <a :href="r.url" class="flex items-center gap-3 rounded-lg px-3 py-2 text-sm" :class="i === active ? 'bg-raised' : 'hover:bg-raised/60'">
-                                <span class="w-16 shrink-0 text-xs font-semibold uppercase tracking-wider text-gold" x-text="r.type"></span>
-                                <span class="min-w-0 flex-1 truncate text-cream" x-text="r.title"></span>
-                                <span class="shrink-0 text-xs text-muted" x-text="r.meta"></span>
-                            </a>
-                        </li>
-                    </template>
-                    <li x-show="!results.length" class="px-3 py-2 text-sm text-muted">No matches</li>
-                </ul>
-            </div>
+            {{-- Pill navigation --}}
+            <nav x-data="pillNav" @mouseleave="reset()" class="glass relative mx-auto hidden h-11 items-center rounded-full p-1 shadow-card lg:flex" aria-label="Main navigation">
+                <span aria-hidden="true" class="absolute top-1 h-9 rounded-full bg-fg"
+                      :class="instant ? '' : 'transition-all duration-300 ease-[cubic-bezier(.2,.7,.2,1)]'"
+                      :style="`left:${pill.left}px;width:${pill.width}px;opacity:${pill.opacity}`"></span>
+                @foreach ($nav as [$label, $route, $icon, $patterns])
+                    <a href="{{ route($route) }}" @mouseenter="moveTo($el)" @focus="moveTo($el)"
+                       class="relative z-10 flex h-9 items-center gap-1.5 rounded-full px-4 text-sm font-medium transition-colors duration-300"
+                       :class="hot === $el ? 'text-white' : 'text-muted hover:text-fg'"
+                       @if (request()->routeIs(...$patterns)) aria-current="page" @endif>
+                        {{ $label }}
+                        @if ($route === 'products.index' && $shellLowStock > 0)
+                            <span class="grid h-5 min-w-[20px] place-items-center rounded-full bg-accent px-1 text-[11px] font-semibold text-white" title="Products low or out of stock">{{ $shellLowStock }}<span class="sr-only"> need restocking</span></span>
+                        @endif
+                    </a>
+                @endforeach
+            </nav>
 
-            <div class="ml-auto flex items-center gap-1">
+            <div class="ml-auto flex items-center gap-2 lg:ml-0">
+                <div class="relative hidden xl:block" x-data="quickSearch" @click.outside="open = false">
+                    <form action="{{ route('search') }}" method="GET" role="search">
+                        <label for="quick-search" class="sr-only">Search products, orders{{ $isAdmin ? ', categories and users' : '' }}</label>
+                        <x-icon name="search" class="pointer-events-none absolute left-3.5 top-1/2 h-4 w-4 -translate-y-1/2 text-muted" />
+                        <input id="quick-search" name="q" type="search" autocomplete="off" placeholder="Search…" x-model="q" @input="fetch()"
+                               @keydown.arrow-down.prevent="move(1)" @keydown.arrow-up.prevent="move(-1)" @keydown.enter.prevent="go()"
+                               role="combobox" aria-autocomplete="list" aria-controls="quick-search-list" :aria-expanded="open.toString()" :aria-activedescendant="active >= 0 ? 'qs-' + active : null"
+                               class="glass h-11 w-44 rounded-full border-white/80 py-0 pl-10 pr-4 text-sm text-fg shadow-card transition-all duration-300 placeholder:text-muted focus:w-64 focus:border-fg focus:ring-2 focus:ring-fg/10">
+                    </form>
+                    <ul id="quick-search-list" x-cloak x-show="open" x-transition role="listbox"
+                        class="absolute right-0 top-14 z-30 max-h-80 w-80 overflow-y-auto rounded-2xl border border-white/80 bg-white/90 p-1.5 shadow-lift backdrop-blur-xl">
+                        <template x-for="(r, i) in results" :key="r.url">
+                            <li role="option" :id="'qs-' + i" :aria-selected="(i === active).toString()">
+                                <a :href="r.url" class="flex items-center gap-3 rounded-xl px-3 py-2 text-sm" :class="i === active ? 'bg-well' : 'hover:bg-well'">
+                                    <span class="w-16 shrink-0 text-xs font-semibold text-accent" x-text="r.type"></span>
+                                    <span class="min-w-0 flex-1 truncate text-fg" x-text="r.title"></span>
+                                    <span class="shrink-0 text-xs text-muted" x-text="r.meta"></span>
+                                </a>
+                            </li>
+                        </template>
+                        <li x-show="!results.length" class="px-3 py-2 text-sm text-muted">No matches</li>
+                    </ul>
+                </div>
+
                 @if ($isAdmin)
                     <div class="relative" x-data="{ open: false }" @click.outside="open = false">
-                        <button type="button" class="btn-ghost relative px-2.5" @click="open = !open" :aria-expanded="open.toString()" aria-haspopup="true"
+                        <button type="button" class="glass relative grid h-11 w-11 place-items-center rounded-full text-fg shadow-card transition hover:bg-white" @click="open = !open" :aria-expanded="open.toString()" aria-haspopup="true"
                                 aria-label="Notifications{{ $shellUnread ? ', ' . $shellUnread . ' unread' : '' }}">
-                            <x-icon name="bell" />
+                            <x-icon name="bell" class="h-[18px] w-[18px]" />
                             @if ($shellUnread)
-                                <span class="absolute right-1.5 top-1.5 h-2 w-2 rounded-full bg-gold ring-2 ring-ink"></span>
+                                <span class="absolute right-2.5 top-2.5 h-2 w-2 animate-pulse rounded-full bg-accent-bright ring-2 ring-white"></span>
                             @endif
                         </button>
-                        <div x-cloak x-show="open" x-transition.origin.top.right class="absolute right-0 top-12 w-[min(22rem,calc(100vw-2rem))] rounded-xl border border-line bg-surface shadow-card">
+                        <div x-cloak x-show="open" x-transition.origin.top.right class="absolute right-0 top-14 w-[min(22rem,calc(100vw-2rem))] overflow-hidden rounded-2xl border border-white/80 bg-white/90 shadow-lift backdrop-blur-xl">
                             <div class="flex items-center justify-between border-b border-line px-4 py-3">
-                                <p class="font-display text-base">Activity</p>
+                                <p class="text-sm font-semibold">Activity</p>
                                 @if ($shellUnread)
                                     <form method="POST" action="{{ route('notifications.markAllRead') }}">@csrf
-                                        <button class="text-xs font-semibold text-gold hover:text-gold-hover">Mark all read</button>
+                                        <button class="text-xs font-semibold text-accent hover:text-accent-hover">Mark all read</button>
                                     </form>
                                 @endif
                             </div>
-                            <ul class="max-h-96 divide-y divide-line/60 overflow-y-auto">
+                            <ul class="max-h-96 divide-y divide-line/70 overflow-y-auto">
                                 @forelse ($shellNotifications as $n)
                                     <li>
-                                        <a href="{{ route('notifications.read', $n) }}" class="flex gap-3 px-4 py-3 hover:bg-raised/50">
-                                            <span class="mt-1.5 h-2 w-2 shrink-0 rounded-full {{ $n->is_read ? 'bg-line' : 'bg-gold' }}"></span>
+                                        <a href="{{ route('notifications.read', $n) }}" class="flex gap-3 px-4 py-3 hover:bg-well/70">
+                                            <span class="mt-1.5 h-2 w-2 shrink-0 rounded-full {{ $n->is_read ? 'bg-line' : 'bg-accent-bright' }}"></span>
                                             <span class="min-w-0">
-                                                <span class="block text-sm font-semibold text-cream">{{ $n->title ?: 'Update' }}</span>
+                                                <span class="block text-sm font-semibold text-fg">{{ $n->title ?: 'Update' }}</span>
                                                 <span class="block text-sm text-muted">{{ $n->message }}</span>
                                                 <span class="mt-0.5 block text-xs text-muted">{{ $n->created_at?->diffForHumans() }}</span>
                                             </span>
@@ -144,14 +157,18 @@
                 @endif
 
                 <div class="relative" x-data="{ open: false }" @click.outside="open = false">
-                    <button type="button" class="flex items-center gap-2 rounded-full p-1 pr-2 hover:bg-raised/60" @click="open = !open" :aria-expanded="open.toString()" aria-haspopup="true">
-                        <x-avatar :user="$user" size="h-8 w-8" />
-                        <span class="sr-only">Account menu for {{ $user->name }}</span>
-                        <x-icon name="chevron-down" class="hidden h-4 w-4 text-muted sm:block" />
+                    <button type="button" class="glass flex h-11 items-center gap-2.5 rounded-full py-1 pl-1 pr-3 shadow-card transition hover:bg-white" @click="open = !open" :aria-expanded="open.toString()" aria-haspopup="true">
+                        <x-avatar :user="$user" size="h-9 w-9" />
+                        <span class="hidden text-left leading-tight xl:block">
+                            <span class="block max-w-[9rem] truncate text-sm font-semibold text-fg">{{ $user->name }}</span>
+                            <span class="block text-xs capitalize text-muted">{{ $user->role }}</span>
+                        </span>
+                        <span class="sr-only">Account menu</span>
+                        <x-icon name="chevron-down" class="h-4 w-4 text-muted" />
                     </button>
-                    <div x-cloak x-show="open" x-transition.origin.top.right class="absolute right-0 top-12 w-60 rounded-xl border border-line bg-surface p-1.5 shadow-card">
+                    <div x-cloak x-show="open" x-transition.origin.top.right class="absolute right-0 top-14 w-60 rounded-2xl border border-white/80 bg-white/90 p-1.5 shadow-lift backdrop-blur-xl">
                         <div class="px-3 py-2">
-                            <p class="truncate text-sm font-semibold text-cream">{{ $user->name }}</p>
+                            <p class="truncate text-sm font-semibold text-fg">{{ $user->name }}</p>
                             <p class="truncate text-xs text-muted">{{ $user->email }}</p>
                         </div>
                         <div class="my-1 h-px bg-line"></div>
@@ -164,15 +181,32 @@
             </div>
         </header>
 
-        <main id="main" class="flex-1 px-4 py-7 sm:px-6 lg:px-8 lg:py-9" tabindex="-1">
-            <div class="mx-auto max-w-7xl">
+        <div class="flex flex-1 gap-5 pb-6 pt-3">
+            {{-- Quick-action rail --}}
+            <aside class="rise sticky top-[88px] hidden h-fit flex-col items-center gap-1 rounded-full p-1.5 shadow-card glass lg:flex" aria-label="Quick actions">
+                @foreach ($rail as $item)
+                    @php([$label, $route, $icon, $patterns] = $item)
+                    @php($params = $item[4] ?? [])
+                    <a href="{{ route($route, $params) }}" class="rail-btn group relative" title="{{ $label }}"
+                       @if ($patterns && request()->routeIs(...$patterns)) aria-current="page" @endif>
+                        <x-icon :name="$icon" class="h-[18px] w-[18px]" />
+                        <span class="sr-only">{{ $label }}</span>
+                    </a>
+                @endforeach
+                <span class="my-1 h-px w-6 bg-line" aria-hidden="true"></span>
+                <form method="POST" action="{{ route('logout') }}">@csrf
+                    <button class="rail-btn" title="Sign out"><x-icon name="logout" class="h-[18px] w-[18px]" /><span class="sr-only">Sign out</span></button>
+                </form>
+            </aside>
+
+            <main id="main" class="rise min-w-0 flex-1 lg:pr-1" style="animation-delay:60ms" tabindex="-1">
                 <x-flash />
                 {{ $slot }}
-            </div>
-        </main>
+            </main>
+        </div>
 
-        <footer class="px-4 pb-6 text-xs text-muted sm:px-6 lg:px-8">
-            <div class="mx-auto max-w-7xl border-t border-line pt-4">ANNISTOCK · Inventory management</div>
+        <footer class="pb-6 text-xs text-muted">
+            <div class="border-t border-line/80 pt-4">ANNISTOCK · Inventory management</div>
         </footer>
     </div>
     @stack('scripts')

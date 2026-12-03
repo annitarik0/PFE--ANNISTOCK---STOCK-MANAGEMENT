@@ -4,12 +4,12 @@
         <section class="card card-pad text-center" aria-labelledby="photo-title">
             <h2 id="photo-title" class="sr-only">Photo</h2>
             <div class="flex justify-center"><x-avatar :user="$user" size="h-24 w-24 text-2xl" /></div>
-            <p class="mt-4 font-display text-xl text-cream">{{ $user->name }}</p>
+            <p class="mt-4 font-semibold tracking-tight text-xl text-fg">{{ $user->name }}</p>
             <p class="text-sm capitalize text-muted">{{ $user->role }}</p>
             <form method="POST" action="{{ route('profile.update-image') }}" enctype="multipart/form-data" class="mt-5 space-y-3 text-left">
                 @csrf
                 <label for="f-photo" class="label">Change photo</label>
-                <input id="f-photo" name="image" type="file" accept="image/jpeg,image/png,image/webp" required class="block w-full text-sm text-muted file:mr-3 file:rounded-lg file:border-0 file:bg-raised file:px-3 file:py-2 file:text-sm file:font-semibold file:text-cream">
+                <input id="f-photo" name="image" type="file" accept="image/jpeg,image/png,image/webp" required class="block w-full text-sm text-muted file:mr-3 file:rounded-lg file:border-0 file:bg-raised file:px-3 file:py-2 file:text-sm file:font-semibold file:text-fg">
                 @error('image')<p class="field-error">{{ $message }}</p>@enderror
                 <button class="btn-secondary btn-sm w-full">Upload</button>
             </form>

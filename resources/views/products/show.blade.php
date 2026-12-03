@@ -1,6 +1,6 @@
 @php($isAdmin = auth()->user()->isAdmin())
 <x-app-layout :title="$product->name">
-    <a href="{{ route('products.index') }}" class="mb-4 inline-flex items-center gap-2 text-sm text-muted hover:text-cream"><x-icon name="arrow-left" class="h-4 w-4" />Products</a>
+    <a href="{{ route('products.index') }}" class="mb-4 inline-flex items-center gap-2 text-sm text-muted hover:text-fg"><x-icon name="arrow-left" class="h-4 w-4" />Products</a>
     <x-page-header :title="$product->name" :eyebrow="$product->category?->name ?? 'Uncategorised'">
         <x-slot:actions>
             @if ($isAdmin)
@@ -42,7 +42,7 @@
             <div class="mt-6">
                 <div class="relative h-2.5 overflow-hidden rounded-full bg-well" role="img" aria-label="{{ $product->quantity }} units against a minimum of {{ $product->min_stock }}">
                     <div class="h-full rounded-full {{ $product->stock_status === 'ok' ? 'bg-success' : ($product->stock_status === 'low' ? 'bg-warning' : 'bg-danger') }}" style="width: {{ max(2, $pct) }}%"></div>
-                    <div class="absolute inset-y-0 left-1/2 w-0.5 bg-cream/60" title="Minimum"></div>
+                    <div class="absolute inset-y-0 left-1/2 w-0.5 bg-fg/60" title="Minimum"></div>
                 </div>
                 <p class="mt-2 text-xs text-muted">The line marks the minimum level. Below it, the product shows as low stock.</p>
             </div>
@@ -66,13 +66,13 @@
                                 <tr>
                                     <td class="whitespace-nowrap text-muted">{{ $m->created_at->format('d M Y, H:i') }}</td>
                                     <td>@include('stock._type', ['type' => $m->type])</td>
-                                    <td class="text-cream">
+                                    <td class="text-fg">
                                         {{ $m->reason }}
-                                        @if ($m->order)<a href="{{ route('orders.show', $m->order) }}" class="ml-1 text-gold underline decoration-gold/50 underline-offset-2 hover:decoration-gold">{{ $m->order->getDisplayName() }}</a>@endif
+                                        @if ($m->order)<a href="{{ route('orders.show', $m->order) }}" class="ml-1 text-accent underline decoration-accent/50 underline-offset-2 hover:decoration-accent">{{ $m->order->getDisplayName() }}</a>@endif
                                     </td>
                                     <td class="text-muted">{{ $m->user?->name ?? '—' }}</td>
                                     <td class="text-right font-semibold tabular-nums {{ $m->quantity >= 0 ? 'text-success' : 'text-danger' }}">{{ $m->quantity > 0 ? '+' : '' }}{{ $m->quantity }}</td>
-                                    <td class="text-right tabular-nums text-cream">{{ $m->stock_after }}</td>
+                                    <td class="text-right tabular-nums text-fg">{{ $m->stock_after }}</td>
                                 </tr>
                             @endforeach
                         </tbody>

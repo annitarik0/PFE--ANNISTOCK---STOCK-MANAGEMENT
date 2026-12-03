@@ -1,6 +1,6 @@
 @php($editing = $product->exists)
 <x-app-layout :title="$editing ? 'Edit ' . $product->name : 'Add product'">
-    <a href="{{ $editing ? route('products.show', $product) : route('products.index') }}" class="mb-4 inline-flex items-center gap-2 text-sm text-muted hover:text-cream"><x-icon name="arrow-left" class="h-4 w-4" />Back</a>
+    <a href="{{ $editing ? route('products.show', $product) : route('products.index') }}" class="mb-4 inline-flex items-center gap-2 text-sm text-muted hover:text-fg"><x-icon name="arrow-left" class="h-4 w-4" />Back</a>
     <x-page-header :title="$editing ? 'Edit product' : 'Add product'" eyebrow="Catalog"
                    :description="$editing ? 'Quantity is changed from the stock form so every change is recorded.' : 'The starting quantity is saved as the opening stock movement.'" />
 
@@ -11,7 +11,7 @@
         <section class="card card-pad space-y-5 lg:col-span-2">
             <x-field name="name" label="Name" :value="$product->name" required maxlength="255" />
             <div>
-                <label for="f-category" class="label">Category <span class="text-gold" aria-hidden="true">*</span></label>
+                <label for="f-category" class="label">Category <span class="text-accent" aria-hidden="true">*</span></label>
                 <select id="f-category" name="category_id" required class="input @error('category_id') input-error @enderror">
                     <option value="">Choose a category</option>
                     @foreach ($categories as $c)
@@ -19,7 +19,7 @@
                     @endforeach
                 </select>
                 @error('category_id')<p class="field-error">{{ $message }}</p>@enderror
-                @if ($categories->isEmpty())<p class="hint">No categories yet. <a class="text-gold underline" href="{{ route('categories.create') }}">Create one first.</a></p>@endif
+                @if ($categories->isEmpty())<p class="hint">No categories yet. <a class="text-accent underline" href="{{ route('categories.create') }}">Create one first.</a></p>@endif
             </div>
             <div>
                 <label for="f-description" class="label">Description</label>
@@ -36,7 +36,7 @@
             <div>
                 <label for="f-image" class="label">Image</label>
                 <input id="f-image" name="image" type="file" accept="image/jpeg,image/png,image/webp"
-                       class="block w-full text-sm text-muted file:mr-3 file:rounded-lg file:border-0 file:bg-raised file:px-3 file:py-2 file:text-sm file:font-semibold file:text-cream hover:file:bg-line">
+                       class="block w-full text-sm text-muted file:mr-3 file:rounded-lg file:border-0 file:bg-raised file:px-3 file:py-2 file:text-sm file:font-semibold file:text-fg hover:file:bg-line">
                 <p class="hint">JPG, PNG or WebP, up to 2 MB.</p>
                 @error('image')<p class="field-error">{{ $message }}</p>@enderror
             </div>

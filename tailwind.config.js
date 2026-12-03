@@ -3,7 +3,7 @@ import forms from '@tailwindcss/forms';
 
 const token = (name) => `rgb(var(--${name}) / <alpha-value>)`;
 
-/** Midnight Gold. Colours live as CSS variables in resources/css/app.css. */
+/** Daylight Glass. Colours live as CSS variables in resources/css/app.css. */
 /** @type {import('tailwindcss').Config} */
 export default {
     content: [
@@ -15,17 +15,18 @@ export default {
     theme: {
         extend: {
             colors: {
-                ink: token('bg'),               // page background  #0B1220
-                well: token('well'),            // sidebar, inputs  #15203A
-                surface: token('surface'),      // cards            #1E2A44
-                raised: token('raised'),        // hover, selected  #26355A
-                line: token('line'),            // dividers         #2E3D5E
-                'line-strong': token('line-strong'), // input borders #64769F
-                cream: token('text'),           // primary text     #F5F1E8
-                muted: token('muted'),          // secondary text   #A9B1C3
-                gold: {
-                    DEFAULT: token('accent'),   // #D4A84B
+                canvas: token('bg'),            // page background   #F4F3F0
+                well: token('well'),            // insets, inputs    #EFEEEA
+                surface: token('surface'),      // cards (white)
+                raised: token('raised'),        // hover             #EAE8E3
+                line: token('line'),            // dividers          #E4E2DD
+                'line-strong': token('line-strong'), // input borders #8A8880
+                fg: token('text'),              // primary text      #141416
+                muted: token('muted'),          // secondary text    #5D5E66
+                accent: {
+                    DEFAULT: token('accent'),   // text-safe orange  #B93D0B
                     hover: token('accent-hover'),
+                    bright: token('accent-bright'), // fills only     #F06A35
                 },
                 success: token('success'),
                 warning: token('warning'),
@@ -34,14 +35,15 @@ export default {
             },
             fontFamily: {
                 sans: ['"Inter Variable"', 'Inter', ...defaultTheme.fontFamily.sans],
-                display: ['"Fraunces Variable"', 'Fraunces', ...defaultTheme.fontFamily.serif],
+                display: ['"Inter Variable"', 'Inter', ...defaultTheme.fontFamily.sans],
             },
             borderRadius: {
-                card: '14px',
+                card: '22px',
             },
             boxShadow: {
-                card: '0 1px 0 rgb(255 255 255 / 0.03) inset, 0 12px 32px -16px rgb(0 0 0 / 0.6)',
-                gold: '0 0 0 1px rgb(var(--accent) / 0.35), 0 8px 24px -12px rgb(var(--accent) / 0.45)',
+                card: '0 1px 2px rgb(20 20 22 / 0.04), 0 14px 34px -18px rgb(20 20 22 / 0.18)',
+                lift: '0 2px 4px rgb(20 20 22 / 0.05), 0 22px 40px -18px rgb(20 20 22 / 0.28)',
+                flame: '0 18px 36px -16px rgb(207 72 19 / 0.55)',
             },
         },
     },

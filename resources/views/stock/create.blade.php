@@ -1,5 +1,5 @@
 <x-app-layout :title="'Stock · ' . $product->name">
-    <a href="{{ route('products.show', $product) }}" class="mb-4 inline-flex items-center gap-2 text-sm text-muted hover:text-cream"><x-icon name="arrow-left" class="h-4 w-4" />{{ $product->name }}</a>
+    <a href="{{ route('products.show', $product) }}" class="mb-4 inline-flex items-center gap-2 text-sm text-muted hover:text-fg"><x-icon name="arrow-left" class="h-4 w-4" />{{ $product->name }}</a>
     <x-page-header title="Restock or adjust" :eyebrow="$product->name" description="Every change is written to the movement history with your name and the reason." />
 
     <div class="grid gap-6 lg:grid-cols-3" x-data="{ mode: @js(old('mode', 'in')), qty: {{ (int) old('quantity', 0) }}, current: {{ $product->quantity }} }">
@@ -8,13 +8,13 @@
             <fieldset>
                 <legend class="label">What happened?</legend>
                 <div class="mt-2 grid gap-3 sm:grid-cols-2">
-                    <label class="flex cursor-pointer gap-3 rounded-xl border p-4 transition" :class="mode === 'in' ? 'border-gold bg-gold/10' : 'border-line hover:border-line-strong'">
-                        <input type="radio" name="mode" value="in" x-model="mode" class="mt-1 border-line-strong bg-well text-gold focus:ring-gold/40 focus:ring-offset-ink">
-                        <span><span class="block font-semibold text-cream">Goods received</span><span class="block text-sm text-muted">Add units from a delivery.</span></span>
+                    <label class="flex cursor-pointer gap-3 rounded-xl border p-4 transition" :class="mode === 'in' ? 'border-accent bg-accent/10' : 'border-line hover:border-line-strong'">
+                        <input type="radio" name="mode" value="in" x-model="mode" class="mt-1 border-line-strong bg-well text-accent focus:ring-accent/40 focus:ring-offset-white">
+                        <span><span class="block font-semibold text-fg">Goods received</span><span class="block text-sm text-muted">Add units from a delivery.</span></span>
                     </label>
-                    <label class="flex cursor-pointer gap-3 rounded-xl border p-4 transition" :class="mode === 'adjust' ? 'border-gold bg-gold/10' : 'border-line hover:border-line-strong'">
-                        <input type="radio" name="mode" value="adjust" x-model="mode" class="mt-1 border-line-strong bg-well text-gold focus:ring-gold/40 focus:ring-offset-ink">
-                        <span><span class="block font-semibold text-cream">Stock count</span><span class="block text-sm text-muted">Set the quantity you counted (damage, loss, stocktake).</span></span>
+                    <label class="flex cursor-pointer gap-3 rounded-xl border p-4 transition" :class="mode === 'adjust' ? 'border-accent bg-accent/10' : 'border-line hover:border-line-strong'">
+                        <input type="radio" name="mode" value="adjust" x-model="mode" class="mt-1 border-line-strong bg-well text-accent focus:ring-accent/40 focus:ring-offset-white">
+                        <span><span class="block font-semibold text-fg">Stock count</span><span class="block text-sm text-muted">Set the quantity you counted (damage, loss, stocktake).</span></span>
                     </label>
                 </div>
             </fieldset>
@@ -41,8 +41,8 @@
             <p class="eyebrow">Preview</p>
             <div class="mt-4 flex items-end gap-4">
                 <div><p class="text-sm text-muted">Now</p><p class="figure">{{ $product->quantity }}</p></div>
-                <x-icon name="arrow-right" class="mb-3 h-5 w-5 text-gold" />
-                <div><p class="text-sm text-muted">After</p><p class="figure text-gold" x-text="mode === 'adjust' ? (Number(qty) || 0) : current + (Number(qty) || 0)">{{ $product->quantity }}</p></div>
+                <x-icon name="arrow-right" class="mb-3 h-5 w-5 text-accent" />
+                <div><p class="text-sm text-muted">After</p><p class="figure text-accent" x-text="mode === 'adjust' ? (Number(qty) || 0) : current + (Number(qty) || 0)">{{ $product->quantity }}</p></div>
             </div>
             <p class="mt-4 text-sm text-muted">Minimum level: {{ $product->min_stock }} units.</p>
         </aside>

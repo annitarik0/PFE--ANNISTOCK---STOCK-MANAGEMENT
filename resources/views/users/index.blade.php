@@ -12,10 +12,10 @@
                             <td>
                                 <a href="{{ route('users.show', $u) }}" class="flex items-center gap-3">
                                     <x-avatar :user="$u" />
-                                    <span class="min-w-0"><span class="block font-medium text-cream hover:text-gold">{{ $u->name }}</span><span class="block truncate text-xs text-muted">{{ $u->email }}</span></span>
+                                    <span class="min-w-0"><span class="block font-medium text-fg hover:text-accent">{{ $u->name }}</span><span class="block truncate text-xs text-muted">{{ $u->email }}</span></span>
                                 </a>
                             </td>
-                            <td><span class="badge {{ $u->isAdmin() ? 'border-gold/50 bg-gold/10 text-gold' : 'border-line-strong text-muted' }}">{{ ucfirst($u->role) }}</span></td>
+                            <td><span class="badge {{ $u->isAdmin() ? 'border-accent/50 bg-accent/10 text-accent' : 'border-line-strong text-muted' }}">{{ ucfirst($u->role) }}</span></td>
                             <td class="text-right tabular-nums">{{ $u->orders_count }}</td>
                             <td class="whitespace-nowrap text-muted">{{ $u->created_at?->format('d M Y') }}</td>
                             <td class="text-right"><a href="{{ route('users.edit', $u) }}" class="btn-ghost btn-sm"><x-icon name="edit" class="h-4 w-4" /><span class="sr-only">Edit {{ $u->name }}</span></a></td>

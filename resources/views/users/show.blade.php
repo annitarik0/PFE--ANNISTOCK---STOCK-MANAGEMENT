@@ -1,5 +1,5 @@
 <x-app-layout :title="$user->name">
-    <a href="{{ route('users.index') }}" class="mb-4 inline-flex items-center gap-2 text-sm text-muted hover:text-cream"><x-icon name="arrow-left" class="h-4 w-4" />Users</a>
+    <a href="{{ route('users.index') }}" class="mb-4 inline-flex items-center gap-2 text-sm text-muted hover:text-fg"><x-icon name="arrow-left" class="h-4 w-4" />Users</a>
     <div class="mb-7 flex flex-col gap-5 sm:flex-row sm:items-center">
         <x-avatar :user="$user" size="h-16 w-16 text-lg" />
         <div class="flex-1">
@@ -13,7 +13,7 @@
         <ul class="mt-4 divide-y divide-line/60">
             @forelse ($orders as $o)
                 <li><a href="{{ route('orders.show', $o) }}" class="flex items-center gap-3 rounded-lg px-2 py-3 hover:bg-raised/50">
-                    <span class="flex-1 text-cream">{{ $o->getDisplayName() }} <span class="text-xs text-muted">· {{ $o->created_at->format('d M Y') }}</span></span>
+                    <span class="flex-1 text-fg">{{ $o->getDisplayName() }} <span class="text-xs text-muted">· {{ $o->created_at->format('d M Y') }}</span></span>
                     <span class="tabular-nums">${{ number_format($o->total_amount, 2) }}</span>
                     <x-status-badge :status="$o->status" />
                 </a></li>

@@ -3,7 +3,7 @@
     <p class="mt-2 text-muted">Enter your email and we will send you a link to choose a new password.</p>
 
     @if (session('status'))
-        <p class="mt-6 rounded-lg border border-success/40 bg-success/10 px-4 py-3 text-sm text-cream" role="status">{{ session('status') }}</p>
+        <p class="mt-6 rounded-lg border border-success/40 bg-success/10 px-4 py-3 text-sm text-fg" role="status">{{ session('status') }}</p>
     @endif
 
     <form method="POST" action="{{ route('password.email') }}" class="mt-8 space-y-5">
@@ -11,5 +11,5 @@
         <x-field name="email" type="email" label="Email" autocomplete="email" autofocus required />
         <button class="btn-primary w-full">Send reset link</button>
     </form>
-    <a href="{{ route('login') }}" class="mt-8 inline-flex items-center gap-2 text-sm font-medium text-gold hover:text-gold-hover"><x-icon name="arrow-left" class="h-4 w-4" />Back to sign in</a>
+    <a href="{{ route('login') }}" class="mt-8 inline-flex items-center gap-2 text-sm font-medium text-accent hover:text-accent-hover"><x-icon name="arrow-left" class="h-4 w-4" />Back to sign in</a>
 </x-guest-layout>

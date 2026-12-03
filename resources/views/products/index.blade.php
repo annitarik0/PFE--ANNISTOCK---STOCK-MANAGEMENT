@@ -42,9 +42,9 @@
             </x-empty-state>
         </div>
     @else
-        <ul class="grid gap-4 sm:grid-cols-2 xl:grid-cols-3">
+        <ul class="stagger grid gap-4 sm:grid-cols-2 xl:grid-cols-3">
             @foreach ($products as $p)
-                <li class="card group flex flex-col overflow-hidden transition hover:border-gold/40">
+                <li class="card lift group flex flex-col overflow-hidden">
                     <a href="{{ route('products.show', $p) }}" class="flex flex-1 gap-4 p-5">
                         <span class="grid h-16 w-16 shrink-0 place-items-center overflow-hidden rounded-xl border border-line bg-well text-muted">
                             @if ($p->image_url)
@@ -55,12 +55,12 @@
                         </span>
                         <span class="min-w-0 flex-1">
                             <span class="block text-xs font-semibold uppercase tracking-wider text-muted">{{ $p->category?->name ?? 'Uncategorised' }}</span>
-                            <span class="mt-0.5 block font-display text-lg leading-snug text-cream group-hover:text-gold">{{ $p->name }}</span>
+                            <span class="mt-0.5 block font-semibold tracking-tight text-lg leading-snug text-fg group-hover:text-accent">{{ $p->name }}</span>
                             <span class="mt-2 block"><x-stock-badge :product="$p" /></span>
                         </span>
                     </a>
                     <div class="flex items-center justify-between border-t border-line px-5 py-3">
-                        <span class="font-display text-xl tabular-nums text-cream">{{ $p->formatted_price }}</span>
+                        <span class="font-semibold tracking-tight text-xl tabular-nums text-fg">{{ $p->formatted_price }}</span>
                         @if ($isAdmin)
                             <span class="flex gap-1">
                                 <a href="{{ route('stock.create', $p) }}" class="btn-ghost btn-sm">Stock</a>

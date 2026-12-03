@@ -1,5 +1,5 @@
 <x-app-layout :title="$category->name">
-    <a href="{{ route('categories.index') }}" class="mb-4 inline-flex items-center gap-2 text-sm text-muted hover:text-cream"><x-icon name="arrow-left" class="h-4 w-4" />Categories</a>
+    <a href="{{ route('categories.index') }}" class="mb-4 inline-flex items-center gap-2 text-sm text-muted hover:text-fg"><x-icon name="arrow-left" class="h-4 w-4" />Categories</a>
     <x-page-header :title="$category->name" eyebrow="Category">
         <x-slot:actions>
             <a href="{{ route('categories.edit', $category) }}" class="btn-secondary"><x-icon name="edit" class="h-4 w-4" />Edit</a>
@@ -16,7 +16,7 @@
                     <tbody>
                         @foreach ($products as $p)
                             <tr>
-                                <td><a href="{{ route('products.show', $p) }}" class="font-medium text-cream hover:text-gold">{{ $p->name }}</a></td>
+                                <td><a href="{{ route('products.show', $p) }}" class="font-medium text-fg hover:text-accent">{{ $p->name }}</a></td>
                                 <td class="text-right tabular-nums">{{ $p->formatted_price }}</td>
                                 <td><x-stock-badge :product="$p" /></td>
                             </tr>

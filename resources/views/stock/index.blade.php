@@ -17,9 +17,9 @@
                         @foreach ($movements as $m)
                             <tr>
                                 <td class="whitespace-nowrap text-muted">{{ $m->created_at->format('d M Y, H:i') }}</td>
-                                <td>@if ($m->product)<a href="{{ route('products.show', $m->product) }}" class="font-medium text-cream hover:text-gold">{{ $m->product->name }}</a>@else<span class="text-muted">Deleted product</span>@endif</td>
+                                <td>@if ($m->product)<a href="{{ route('products.show', $m->product) }}" class="font-medium text-fg hover:text-accent">{{ $m->product->name }}</a>@else<span class="text-muted">Deleted product</span>@endif</td>
                                 <td>@include('stock._type', ['type' => $m->type])</td>
-                                <td class="text-cream">{{ $m->reason }} @if ($m->order)<a href="{{ route('orders.show', $m->order) }}" class="text-gold underline decoration-gold/50 underline-offset-2 hover:decoration-gold">{{ $m->order->getDisplayName() }}</a>@endif</td>
+                                <td class="text-fg">{{ $m->reason }} @if ($m->order)<a href="{{ route('orders.show', $m->order) }}" class="text-accent underline decoration-accent/50 underline-offset-2 hover:decoration-accent">{{ $m->order->getDisplayName() }}</a>@endif</td>
                                 <td class="text-muted">{{ $m->user?->name ?? '—' }}</td>
                                 <td class="text-right font-semibold tabular-nums {{ $m->quantity >= 0 ? 'text-success' : 'text-danger' }}">{{ $m->quantity > 0 ? '+' : '' }}{{ $m->quantity }}</td>
                                 <td class="text-right tabular-nums">{{ $m->stock_after }}</td>

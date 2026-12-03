@@ -1,6 +1,6 @@
 @php($editing = $user->exists)
 <x-app-layout :title="$editing ? 'Edit ' . $user->name : 'Add user'">
-    <a href="{{ route('users.index') }}" class="mb-4 inline-flex items-center gap-2 text-sm text-muted hover:text-cream"><x-icon name="arrow-left" class="h-4 w-4" />Users</a>
+    <a href="{{ route('users.index') }}" class="mb-4 inline-flex items-center gap-2 text-sm text-muted hover:text-fg"><x-icon name="arrow-left" class="h-4 w-4" />Users</a>
     <x-page-header :title="$editing ? 'Edit user' : 'Add user'" eyebrow="Administration" />
 
     <form method="POST" action="{{ $editing ? route('users.update', $user) : route('users.store') }}" enctype="multipart/form-data" class="grid gap-6 lg:grid-cols-3">
@@ -22,9 +22,9 @@
                 <legend class="label">Role</legend>
                 <div class="mt-2 space-y-2">
                     @foreach (['employee' => 'Browses products and places orders.', 'admin' => 'Full access to stock, orders and users.'] as $role => $desc)
-                        <label class="flex cursor-pointer gap-3 rounded-xl border border-line p-3 has-[:checked]:border-gold has-[:checked]:bg-gold/10">
-                            <input type="radio" name="role" value="{{ $role }}" @checked(old('role', $user->role ?? 'employee') === $role) class="mt-1 border-line-strong bg-well text-gold focus:ring-gold/40 focus:ring-offset-ink">
-                            <span><span class="block font-semibold capitalize text-cream">{{ $role }}</span><span class="block text-sm text-muted">{{ $desc }}</span></span>
+                        <label class="flex cursor-pointer gap-3 rounded-xl border border-line p-3 has-[:checked]:border-accent has-[:checked]:bg-accent/10">
+                            <input type="radio" name="role" value="{{ $role }}" @checked(old('role', $user->role ?? 'employee') === $role) class="mt-1 border-line-strong bg-well text-accent focus:ring-accent/40 focus:ring-offset-white">
+                            <span><span class="block font-semibold capitalize text-fg">{{ $role }}</span><span class="block text-sm text-muted">{{ $desc }}</span></span>
                         </label>
                     @endforeach
                 </div>
@@ -32,7 +32,7 @@
             </fieldset>
             <div>
                 <label for="f-image" class="label">Photo</label>
-                <input id="f-image" name="image" type="file" accept="image/jpeg,image/png,image/webp" class="block w-full text-sm text-muted file:mr-3 file:rounded-lg file:border-0 file:bg-raised file:px-3 file:py-2 file:text-sm file:font-semibold file:text-cream">
+                <input id="f-image" name="image" type="file" accept="image/jpeg,image/png,image/webp" class="block w-full text-sm text-muted file:mr-3 file:rounded-lg file:border-0 file:bg-raised file:px-3 file:py-2 file:text-sm file:font-semibold file:text-fg">
                 @error('image')<p class="field-error">{{ $message }}</p>@enderror
             </div>
             <div class="flex gap-2 pt-2">

@@ -33,11 +33,11 @@
                     <tbody>
                         @foreach ($orders as $o)
                             <tr>
-                                <td><a href="{{ route('orders.show', $o) }}" class="font-medium text-cream hover:text-gold">{{ $o->getDisplayName() }}</a><span class="block text-xs text-muted">#{{ $o->id }}</span></td>
+                                <td><a href="{{ route('orders.show', $o) }}" class="font-medium text-fg hover:text-accent">{{ $o->getDisplayName() }}</a><span class="block text-xs text-muted">#{{ $o->id }}</span></td>
                                 @if ($isAdmin)<td class="text-muted">{{ $o->user?->name ?? '—' }}</td>@endif
                                 <td class="whitespace-nowrap text-muted">{{ $o->created_at->format('d M Y') }}</td>
                                 <td class="text-right tabular-nums">{{ $o->items_count }}</td>
-                                <td class="text-right font-semibold tabular-nums text-cream">${{ number_format($o->total_amount, 2) }}</td>
+                                <td class="text-right font-semibold tabular-nums text-fg">${{ number_format($o->total_amount, 2) }}</td>
                                 <td><x-status-badge :status="$o->status" /></td>
                             </tr>
                         @endforeach

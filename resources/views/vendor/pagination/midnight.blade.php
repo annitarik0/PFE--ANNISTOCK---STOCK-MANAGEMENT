@@ -1,8 +1,8 @@
 @if ($paginator->hasPages())
     <nav role="navigation" aria-label="Pagination" class="flex items-center justify-between gap-4 text-sm">
         <p class="text-muted">
-            Showing <span class="font-semibold text-cream">{{ $paginator->firstItem() }}</span>–<span class="font-semibold text-cream">{{ $paginator->lastItem() }}</span>
-            of <span class="font-semibold text-cream">{{ $paginator->total() }}</span>
+            Showing <span class="font-semibold text-fg">{{ $paginator->firstItem() }}</span>–<span class="font-semibold text-fg">{{ $paginator->lastItem() }}</span>
+            of <span class="font-semibold text-fg">{{ $paginator->total() }}</span>
         </p>
         <div class="flex items-center gap-1">
             @if ($paginator->onFirstPage())
@@ -17,9 +17,9 @@
                 @if (is_array($element))
                     @foreach ($element as $page => $url)
                         @if ($page == $paginator->currentPage())
-                            <span aria-current="page" class="hidden min-h-[34px] min-w-[34px] place-items-center rounded-lg bg-gold/15 px-2 font-semibold text-gold sm:grid">{{ $page }}</span>
+                            <span aria-current="page" class="hidden min-h-[34px] min-w-[34px] place-items-center rounded-lg bg-accent/15 px-2 font-semibold text-accent sm:grid">{{ $page }}</span>
                         @else
-                            <a href="{{ $url }}" class="hidden min-h-[34px] min-w-[34px] place-items-center rounded-lg px-2 text-muted hover:bg-raised hover:text-cream sm:grid" aria-label="Page {{ $page }}">{{ $page }}</a>
+                            <a href="{{ $url }}" class="hidden min-h-[34px] min-w-[34px] place-items-center rounded-lg px-2 text-muted hover:bg-raised hover:text-fg sm:grid" aria-label="Page {{ $page }}">{{ $page }}</a>
                         @endif
                     @endforeach
                 @endif

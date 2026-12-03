@@ -4,7 +4,7 @@
     if ($old->isEmpty() && request('product')) { $old = collect([['product' => request('product'), 'qty' => 1]]); }
 @endphp
 <x-app-layout title="New order">
-    <a href="{{ route('orders.index') }}" class="mb-4 inline-flex items-center gap-2 text-sm text-muted hover:text-cream"><x-icon name="arrow-left" class="h-4 w-4" />Orders</a>
+    <a href="{{ route('orders.index') }}" class="mb-4 inline-flex items-center gap-2 text-sm text-muted hover:text-fg"><x-icon name="arrow-left" class="h-4 w-4" />Orders</a>
     <x-page-header title="New order" eyebrow="Orders" description="Items are reserved from stock as soon as the order is placed." />
 
     @if ($products->isEmpty())
@@ -33,7 +33,7 @@
                             </div>
                             <div class="sm:text-right">
                                 <span class="label text-xs">Subtotal</span>
-                                <span class="block py-2.5 font-semibold tabular-nums text-cream" x-text="money(lineTotal(line))"></span>
+                                <span class="block py-2.5 font-semibold tabular-nums text-fg" x-text="money(lineTotal(line))"></span>
                             </div>
                             <button type="button" class="btn-ghost px-2.5" @click="remove(i)" :aria-label="'Remove line ' + (i + 1)"><x-icon name="trash" class="h-4 w-4" /></button>
                             <p x-show="over(line)" class="field-error sm:col-span-4" x-text="`Only ${find(line.product)?.stock} in stock.`"></p>
@@ -52,7 +52,7 @@
                 <div class="gold-rule"></div>
                 <div class="flex items-end justify-between">
                     <span class="text-sm text-muted">Total</span>
-                    <span class="figure text-gold" x-text="money(total)" aria-live="polite">$0.00</span>
+                    <span class="figure text-accent" x-text="money(total)" aria-live="polite">$0.00</span>
                 </div>
                 <button class="btn-primary w-full" :disabled="lines.some((l) => over(l) || !l.product)">Place order</button>
             </aside>

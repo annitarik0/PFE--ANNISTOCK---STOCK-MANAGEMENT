@@ -4,30 +4,30 @@
     <meta charset="utf-8">
     <title>Purchase order #{{ $order->id }}</title>
     <style>
-        /* Printed on white paper: navy and gold accents, dark text for legibility. */
+        /* Printed on white paper: ink and orange accents, dark text for legibility. */
         @page { margin: 0; }
-        body { margin: 0; font-family: helvetica, sans-serif; font-size: 11px; color: #1B2435; }
-        .band { background: #0B1220; color: #F5F1E8; padding: 28px 40px 24px; }
+        body { margin: 0; font-family: helvetica, sans-serif; font-size: 11px; color: #141416; }
+        .band { background: #141416; color: #FFFFFF; padding: 28px 40px 24px; }
         .band table { width: 100%; }
-        .brand { font-family: "DejaVu Serif", Georgia, serif; font-size: 24px; letter-spacing: 2px; }
-        .brand span { color: #D4A84B; }
+        .brand { font-family: "DejaVu Sans", Arial, sans-serif; font-size: 24px; letter-spacing: 2px; }
+        .brand span { color: #C2410C; }
         .tag { color: #A9B1C3; font-size: 10px; letter-spacing: 1.5px; text-transform: uppercase; margin-top: 4px; }
         .doc { text-align: right; }
-        .doc .title { font-family: "DejaVu Serif", Georgia, serif; font-size: 18px; color: #D4A84B; }
-        .doc .num { color: #F5F1E8; font-size: 12px; margin-top: 4px; }
-        .rule { height: 3px; background: #D4A84B; }
+        .doc .title { font-family: "DejaVu Sans", Arial, sans-serif; font-size: 18px; color: #C2410C; }
+        .doc .num { color: #FFFFFF; font-size: 12px; margin-top: 4px; }
+        .rule { height: 3px; background: #C2410C; }
         .content { padding: 28px 40px; }
         .meta { width: 100%; margin-bottom: 24px; }
         .meta td { vertical-align: top; width: 33%; }
         .label { font-size: 9px; letter-spacing: 1.2px; text-transform: uppercase; color: #5B6577; margin-bottom: 4px; }
-        .value { font-size: 12px; color: #1B2435; }
+        .value { font-size: 12px; color: #141416; }
         .items { width: 100%; border-collapse: collapse; }
-        .items th { background: #F3EFE6; color: #1B2435; font-size: 9px; letter-spacing: 1px; text-transform: uppercase; text-align: left; padding: 9px 10px; border-bottom: 2px solid #D4A84B; }
+        .items th { background: #F4F3F0; color: #141416; font-size: 9px; letter-spacing: 1px; text-transform: uppercase; text-align: left; padding: 9px 10px; border-bottom: 2px solid #C2410C; }
         .items td { padding: 10px; border-bottom: 1px solid #E4E0D6; }
         .r { text-align: right; }
         .total td { border: none; padding-top: 14px; }
-        .total .amount { font-family: "DejaVu Serif", Georgia, serif; font-size: 18px; color: #0B1220; }
-        .notes { margin-top: 24px; padding: 12px 14px; background: #F8F6F0; border-left: 3px solid #D4A84B; }
+        .total .amount { font-family: "DejaVu Sans", Arial, sans-serif; font-size: 18px; color: #141416; }
+        .notes { margin-top: 24px; padding: 12px 14px; background: #F7F6F3; border-left: 3px solid #C2410C; }
         .sign { width: 100%; margin-top: 48px; }
         .sign td { width: 50%; padding-right: 30px; }
         .line { border-top: 1px solid #9AA3B5; padding-top: 6px; color: #5B6577; font-size: 10px; }

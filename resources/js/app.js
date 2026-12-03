@@ -1,31 +1,50 @@
 import './bootstrap';
 import '@fontsource-variable/inter';
-import '@fontsource-variable/fraunces';
 
 import Alpine from 'alpinejs';
 import { Chart, registerables } from 'chart.js';
 
 Chart.register(...registerables);
 
-// Chart defaults in the Midnight Gold palette.
-const css = (name) => `rgb(${getComputedStyle(document.documentElement).getPropertyValue(name).trim()})`;
-Chart.defaults.color = css('--muted');
-Chart.defaults.borderColor = 'rgba(46, 61, 94, 0.6)';
+// Chart defaults in the Daylight Glass palette.
+Chart.defaults.color = '#5D5E66';
+Chart.defaults.borderColor = 'rgba(20, 20, 22, 0.07)';
 Chart.defaults.font.family = '"Inter Variable", Inter, system-ui, sans-serif';
 Chart.defaults.font.size = 12;
-Chart.defaults.plugins.legend.labels.boxWidth = 10;
-Chart.defaults.plugins.legend.labels.boxHeight = 10;
-Chart.defaults.plugins.tooltip.backgroundColor = '#0B1220';
-Chart.defaults.plugins.tooltip.borderColor = 'rgba(212, 168, 75, 0.5)';
-Chart.defaults.plugins.tooltip.borderWidth = 1;
+Chart.defaults.plugins.legend.labels.boxWidth = 8;
+Chart.defaults.plugins.legend.labels.boxHeight = 8;
+Chart.defaults.plugins.legend.labels.usePointStyle = true;
+Chart.defaults.plugins.tooltip.backgroundColor = '#141416';
+Chart.defaults.plugins.tooltip.cornerRadius = 10;
 Chart.defaults.plugins.tooltip.padding = 10;
-Chart.defaults.plugins.tooltip.titleColor = '#F5F1E8';
-Chart.defaults.plugins.tooltip.bodyColor = '#F5F1E8';
-if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
+Chart.defaults.plugins.tooltip.titleColor = '#FFFFFF';
+Chart.defaults.plugins.tooltip.bodyColor = '#FFFFFF';
+Chart.defaults.animation = { duration: 1100, easing: 'easeOutQuart' };
+const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+if (reducedMotion) {
     Chart.defaults.animation = false;
 }
 window.Chart = Chart;
-window.palette = { gold: '#D4A84B', cream: '#F5F1E8', muted: '#A9B1C3', info: '#7FB2F0', success: '#4FC28B', danger: '#F07A6E', warning: '#F0A35A', line: '#2E3D5E' };
+window.palette = { accent: '#E4572E', fg: '#141416', muted: '#8A8880', soft: '#E4E2DD', info: '#1D4ED8', success: '#13733A', danger: '#BE1C1C', warning: '#A34B08' };
+
+// Top navigation: a dark pill slides to the hovered tab and back to the current one.
+Alpine.data('pillNav', () => ({
+    hot: null,
+    instant: true,
+    pill: { left: 0, width: 0, opacity: 0 },
+    init() {
+        this.$nextTick(() => this.reset(true));
+        window.addEventListener('resize', () => this.reset(true));
+    },
+    current() { return this.$root.querySelector('[aria-current="page"]'); },
+    moveTo(el, instant = false) {
+        if (!el) { this.hot = null; this.pill.opacity = 0; return; }
+        this.hot = el;
+        this.instant = instant;
+        this.pill = { left: el.offsetLeft, width: el.offsetWidth, opacity: 1 };
+    },
+    reset(instant = false) { this.moveTo(this.current(), instant); },
+}));
 
 // Top-bar quick search.
 Alpine.data('quickSearch', () => ({
@@ -77,15 +96,16 @@ Alpine.start();
 const builders = {
     trend(el, d) {
         const ctx = el.getContext('2d');
-        const fill = ctx.createLinearGradient(0, 0, 0, el.clientHeight || 260);
-        fill.addColorStop(0, 'rgba(212, 168, 75, 0.9)');
-        fill.addColorStop(1, 'rgba(212, 168, 75, 0.25)');
+        const hot = ctx.createLinearGradient(0, 0, 0, el.clientHeight || 260);
+        hot.addColorStop(0, '#F06A35');
+        hot.addColorStop(1, '#CF4813');
+        const last = d.revenue.indexOf(Math.max(...d.revenue));
         return {
             data: {
                 labels: d.labels,
                 datasets: [
-                    { type: 'bar', label: 'Revenue', data: d.revenue, backgroundColor: fill, borderColor: window.palette.gold, borderWidth: 1, borderRadius: 6, yAxisID: 'y', maxBarThickness: 38 },
-                    { type: 'line', label: 'Orders', data: d.orders, borderColor: window.palette.cream, backgroundColor: window.palette.cream, cubicInterpolationMode: 'monotone', pointRadius: 3, pointHoverRadius: 5, borderWidth: 2, yAxisID: 'y1' },
+                    { type: 'bar', label: 'Revenue', data: d.revenue, backgroundColor: d.revenue.map((_, i) => (i === last ? hot : '#141416')), borderRadius: 10, borderSkipped: false, yAxisID: 'y', maxBarThickness: 34, order: 2 },
+                    { type: 'line', label: 'Orders', data: d.orders, borderColor: '#8A8880', backgroundColor: '#FFFFFF', borderDash: [4, 4], cubicInterpolationMode: 'monotone', pointRadius: 3.5, pointBorderWidth: 2, pointHoverRadius: 5, borderWidth: 1.5, yAxisID: 'y1', order: 1 },
                 ],
             },
             options: {
@@ -93,19 +113,19 @@ const builders = {
                 interaction: { mode: 'index', intersect: false },
                 plugins: { legend: { position: 'bottom', align: 'start' }, tooltip: { callbacks: { label: (c) => c.dataset.label === 'Revenue' ? ` Revenue: $${c.parsed.y.toLocaleString('en-US')}` : ` Orders: ${c.parsed.y}` } } },
                 scales: {
-                    x: { grid: { display: false } },
-                    y: { beginAtZero: true, ticks: { callback: (v) => '$' + Number(v).toLocaleString('en-US') }, grid: { color: 'rgba(46, 61, 94, 0.5)' } },
-                    y1: { beginAtZero: true, position: 'right', grid: { display: false }, ticks: { precision: 0 } },
+                    x: { grid: { display: false }, border: { display: false } },
+                    y: { beginAtZero: true, border: { display: false }, ticks: { maxTicksLimit: 5, callback: (v) => '$' + Number(v).toLocaleString('en-US', { notation: 'compact' }) } },
+                    y1: { beginAtZero: true, position: 'right', border: { display: false }, grid: { display: false }, ticks: { precision: 0, maxTicksLimit: 5 } },
                 },
             },
         };
     },
     doughnut(el, d) {
-        const colors = ['#D4A84B', '#F5F1E8', '#7FB2F0', '#4FC28B', '#F0A35A', '#A9B1C3'];
+        const colors = ['#E4572E', '#141416', '#8A8880', '#F6B59A', '#C9CCD6', '#5D5E66'];
         return {
             type: 'doughnut',
-            data: { labels: d.labels, datasets: [{ data: d.values, backgroundColor: colors, borderColor: '#1E2A44', borderWidth: 3, hoverOffset: 6 }] },
-            options: { maintainAspectRatio: false, cutout: '68%', plugins: { legend: { position: 'bottom' } } },
+            data: { labels: d.labels, datasets: [{ data: d.values, backgroundColor: colors, borderColor: 'rgba(255,255,255,0.9)', borderWidth: 4, borderRadius: 8, hoverOffset: 6 }] },
+            options: { maintainAspectRatio: false, cutout: '72%', plugins: { legend: { position: 'bottom' } } },
         };
     },
 };
@@ -114,3 +134,27 @@ document.querySelectorAll('canvas[data-chart]').forEach((el) => {
     const build = builders[el.dataset.chart];
     if (build) new Chart(el, build(el, JSON.parse(el.dataset.values)));
 });
+
+// Figures count up from zero. The final value is in the HTML, so nothing is lost without JS.
+if (!reducedMotion) {
+    document.querySelectorAll('[data-count]').forEach((el) => {
+        const target = Number(el.dataset.count);
+        if (!Number.isFinite(target) || target === 0) return;
+        const format = el.dataset.format || 'int';
+        const fmt = (v) => {
+            if (format === 'money') return '$' + v.toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+            if (format === 'compact') return '$' + v.toLocaleString('en-US', { notation: 'compact', maximumFractionDigits: 1 });
+            return Math.round(v).toLocaleString('en-US');
+        };
+        const final = el.textContent;
+        const start = performance.now();
+        const dur = 1200;
+        const step = (now) => {
+            const t = Math.min(1, (now - start) / dur);
+            const eased = 1 - Math.pow(1 - t, 4);
+            el.textContent = t < 1 ? fmt(target * eased) : final;
+            if (t < 1) requestAnimationFrame(step);
+        };
+        requestAnimationFrame(step);
+    });
+}
