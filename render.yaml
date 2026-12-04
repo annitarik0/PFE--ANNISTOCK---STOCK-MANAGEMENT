@@ -1,0 +1,44 @@
+# Render Blueprint: one free Docker web service. The database is Neon (free
+# Postgres that is not deleted after 30 days), so no Render database here.
+# Values marked sync: false are asked for in the dashboard when the Blueprint
+# is created; they are never stored in this file.
+services:
+  - type: web
+    name: annistock
+    runtime: docker
+    plan: free
+    branch: main
+    autoDeploy: true
+    dockerfilePath: ./Dockerfile
+    healthCheckPath: /up
+    envVars:
+      - key: APP_KEY          # base64:... from `php artisan key:generate --show`
+        sync: false
+      - key: APP_URL          # https://<service>.onrender.com
+        sync: false
+      - key: DB_URL           # Neon connection string (postgresql://...?sslmode=require)
+        sync: false
+      - key: ADMIN_EMAIL
+        sync: false
+      - key: ADMIN_PASSWORD
+        sync: false
+      - key: APP_NAME
+        value: ANNISTOCK
+      - key: APP_ENV
+        value: production
+      - key: APP_DEBUG
+        value: "false"
+      - key: DB_CONNECTION
+        value: pgsql
+      - key: LOG_CHANNEL
+        value: stderr
+      - key: SESSION_DRIVER
+        value: database
+      - key: SESSION_SECURE_COOKIE
+        value: "true"
+      - key: CACHE_STORE
+        value: database
+      - key: QUEUE_CONNECTION
+        value: sync
+      - key: MAIL_MAILER
+        value: log

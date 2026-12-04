@@ -49,17 +49,17 @@ class SearchController extends Controller
         $isAdmin = $user->isAdmin();
 
         $products = Product::with('category')
-            ->where(fn ($q) => $q->where('name', 'like', $like)->orWhere('description', 'like', $like))
+            ->where(fn ($q) => $q->whereLike('name', $like)->orWhereLike('description', $like))
             ->orderBy('name')->limit($limit)->get();
 
         $categories = $isAdmin
-            ? Category::withCount('products')->where('name', 'like', $like)->orderBy('name')->limit($limit)->get()
+            ? Category::withCount('products')->whereLike('name', $like)->orderBy('name')->limit($limit)->get()
             : collect();
 
         $orders = Order::with('user')
             ->when(! $isAdmin, fn ($q) => $q->where('user_id', $user->id))
             ->where(function ($q) use ($like, $term) {
-                $q->where('name', 'like', $like)->orWhere('status', 'like', $like);
+                $q->whereLike('name', $like)->orWhereLike('status', $like);
                 if (ctype_digit(ltrim($term, '#'))) {
                     $q->orWhere('id', (int) ltrim($term, '#'));
                 }
@@ -67,7 +67,7 @@ class SearchController extends Controller
             ->latest()->limit($limit)->get();
 
         $users = $isAdmin
-            ? User::where(fn ($q) => $q->where('name', 'like', $like)->orWhere('email', 'like', $like))->orderBy('name')->limit($limit)->get()
+            ? User::where(fn ($q) => $q->whereLike('name', $like)->orWhereLike('email', $like))->orderBy('name')->limit($limit)->get()
             : collect();
 
         return compact('products', 'categories', 'orders', 'users');

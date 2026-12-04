@@ -7,6 +7,7 @@ use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\HasMany;
+use Illuminate\Support\Facades\Storage;
 
 class Product extends Model
 {
@@ -80,8 +81,21 @@ class Product extends Model
         return $this->isOutOfStock() ? 'out' : ($this->isLowStock() ? 'low' : 'ok');
     }
 
+    /**
+     * Null when there is no image or the uploaded file is gone (the free host
+     * wipes its disk on restart), so views show the placeholder instead.
+     */
     public function getImageUrlAttribute(): ?string
     {
-        return $this->image ? asset($this->image) : null;
+        if (! $this->image) {
+            return null;
+        }
+
+        if (str_starts_with($this->image, 'storage/')
+            && ! Storage::disk('public')->exists(substr($this->image, strlen('storage/')))) {
+            return null;
+        }
+
+        return asset($this->image);
     }
 }

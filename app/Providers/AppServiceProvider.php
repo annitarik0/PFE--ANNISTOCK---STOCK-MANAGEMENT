@@ -6,6 +6,7 @@ use App\Models\Notification;
 use App\Models\Product;
 use Illuminate\Database\Query\Builder;
 use Illuminate\Pagination\Paginator;
+use Illuminate\Support\Facades\URL;
 use Illuminate\Support\Facades\View;
 use Illuminate\Support\ServiceProvider;
 
@@ -21,6 +22,10 @@ class AppServiceProvider extends ServiceProvider
         Builder::macro('whereNotLike', function ($column, $value) {
             return $this->whereRaw("$column NOT LIKE ?", [$value]);
         });
+
+        if ($this->app->environment('production')) {
+            URL::forceScheme('https');
+        }
 
         Paginator::defaultView('vendor.pagination.midnight');
 

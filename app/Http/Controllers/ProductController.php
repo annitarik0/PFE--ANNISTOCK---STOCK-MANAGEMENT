@@ -30,7 +30,7 @@ class ProductController extends Controller
             ->when($filter === 'low', fn ($q) => $q->lowStock())
             ->when($filter === 'out', fn ($q) => $q->outOfStock())
             ->when($categoryId, fn ($q) => $q->where('category_id', $categoryId))
-            ->when($term !== '', fn ($q) => $q->where('name', 'like', '%' . addcslashes($term, '%_\\') . '%'))
+            ->when($term !== '', fn ($q) => $q->whereLike('name', '%' . addcslashes($term, '%_\\') . '%'))
             ->orderBy('name')
             ->paginate(12)
             ->withQueryString();
