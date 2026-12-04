@@ -1,139 +1,52 @@
-<!DOCTYPE html>
-<html lang="en">
-<head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Login - AnniStock</title>
-    <link rel="stylesheet" type="text/css" href="{{asset('backend/assets/css/bootstrap.min.css')}}">
-    <link rel="stylesheet" type="text/css" href="{{asset('backend/assets/css/fontawesome-all.min.css')}}">
-    <link rel="stylesheet" type="text/css" href="{{asset('backend/assets/css/iofrm-style.css')}}">
-    <link rel="stylesheet" type="text/css" href="{{asset('backend/assets/css/iofrm-theme2.css')}}">
-    <style>
-        html, body {
-            height: 100%;
-            margin: 0;
-            padding: 0;
-            background: linear-gradient(135deg, #4b6cb7 0%, #182848 100%) !important;
-            overflow-y: auto;
-            overflow-x: hidden;
-        }
+<x-guest-layout>
+    <p class="text-sm font-medium text-accent">Welcome back</p>
+    <h1 class="mt-1.5 text-[2rem] font-semibold leading-tight" style="letter-spacing:-0.035em">Sign in to ANNISTOCK</h1>
+    <p class="mt-2 text-muted">Pick up where you left off: stock, orders and restocking.</p>
 
-        .form-body {
-            background: linear-gradient(135deg, #4b6cb7 0%, #182848 100%) !important;
-            min-height: 100vh;
-            background-attachment: fixed !important;
-            overflow: visible;
-            padding-bottom: 50px;
-        }
+    @if (session('status'))
+        <p class="mt-6 rounded-xl border border-info/40 bg-info/10 px-4 py-3 text-sm text-fg" role="status">{{ session('status') }}</p>
+    @endif
 
-        body::after {
-            content: "";
-            display: block;
-            position: fixed;
-            bottom: 0;
-            left: 0;
-            right: 0;
-            height: 100px;
-            background: linear-gradient(135deg, #4b6cb7 0%, #182848 100%) !important;
-            z-index: -1;
-        }
-
-        /* Input field styling */
-        input.form-control,
-        input[type="email"],
-        input[type="password"] {
-            border: 1px solid #4b6cb7 !important;
-            transition: all 0.3s ease !important;
-        }
-
-        input.form-control:focus,
-        input[type="email"]:focus,
-        input[type="password"]:focus {
-            border-color: #182848 !important;
-            box-shadow: 0 0 0 0.2rem rgba(75, 108, 183, 0.25) !important;
-        }
-
-        /* Button styling */
-        .ibtn,
-        button[type="submit"] {
-            background-color: #4b6cb7 !important;
-            border-color: #4b6cb7 !important;
-            color: white !important;
-        }
-
-        .ibtn:hover,
-        button[type="submit"]:hover {
-            background-color: #3a5aa0 !important;
-            border-color: #3a5aa0 !important;
-        }
-
-        /* Link styling */
-        .form-button a {
-            color: white !important;
-        }
-
-        .form-button a:hover {
-            color: white !important;
-            text-decoration: underline;
-        }
-    </style>
-</head>
-<body>
-    <div class="form-body">
-
-        <div class="row">
-            <div class="form-holder">
-                <div class="form-content">
-                    <div class="form-items">
-                    <div class="annistock">
-                        <img src="{{asset('backend/assets/images/img2.jpg.png')}}"  class="annistock">
-                        </div>
-
-
-                        <h3>Get more things done with AnniStock.</h3>
-                        <p>Access to the most powerful tool in the entire inventory and stock management.</p>
-
-                        <div class="page-links">
-                            <a href="{{route('login')}}" class="active">Login</a><a href="{{route('register')}}">Register</a>
-                        </div>
-                        <form method="POST" action="{{ route('login') }}">
-                            @csrf
-
-                            @if ($errors->any())
-                                <div class="alert alert-danger">
-                                    <ul style="padding-left: 20px; margin-bottom: 0;">
-                                        @foreach ($errors->all() as $error)
-                                            <li>{{ $error }}</li>
-                                        @endforeach
-                                    </ul>
-                                </div>
-                            @endif
-
-                            <input class="form-control" type="email" id="email" name="email" placeholder="E-mail Address" required value="{{ old('email') }}" style="background-color: rgba(255, 255, 255, 0.2); backdrop-filter: blur(10px); -webkit-backdrop-filter: blur(10px);">
-                            @error('email')
-                                <span class="text-danger">{{ $message }}</span>
-                            @enderror
-
-                            <input class="form-control" type="password" id="password" name="password" placeholder="Password" required style="background-color: rgba(255, 255, 255, 0.2); backdrop-filter: blur(10px); -webkit-backdrop-filter: blur(10px);">
-                            @error('password')
-                                <span class="text-danger">{{ $message }}</span>
-                            @enderror
-
-                            <div class="form-button">
-                                <button id="submit" type="submit" class="ibtn">Login</button> <a href="{{ route('password.request') }}" style="color: white !important; text-decoration: none;">Forgot password?</a>
-                            </div>
-                        </form>
-                    </div>
-                </div>
+    <form method="POST" action="{{ route('login') }}" class="mt-8 space-y-5" novalidate>
+        @csrf
+        <div>
+            <label for="f-email" class="label">Email</label>
+            <div class="input-icon">
+                <x-icon name="mail" class="h-[18px] w-[18px]" />
+                <input id="f-email" name="email" type="email" value="{{ old('email') }}" required autofocus autocomplete="username"
+                       placeholder="you@company.com"
+                       @error('email') aria-invalid="true" aria-describedby="f-email-error" @enderror
+                       class="input @error('email') input-error @enderror">
             </div>
+            @error('email')<p id="f-email-error" class="field-error">{{ $message }}</p>@enderror
         </div>
-    </div>
-<script src="{{asset('backend/assets/js/jquery.min.js')}}"></script>
-<script src="{{asset('backend/assets/js/popper.min.js')}}"></script>
-<script src="{{asset('backend/assets/js/bootstrap.min.js')}}"></script>
-<script src="{{asset('backend/assets/js/main.js')}}"></script>
-</body>
-</html>
 
+        <div x-data="{ show: false }">
+            <div class="mb-1.5 flex items-center justify-between">
+                <label for="f-password" class="label mb-0">Password</label>
+                <a href="{{ route('password.request') }}" class="text-sm font-medium text-accent hover:text-accent-hover">Forgot password?</a>
+            </div>
+            <div class="input-icon">
+                <x-icon name="lock" class="h-[18px] w-[18px]" />
+                <input id="f-password" name="password" :type="show ? 'text' : 'password'" type="password" required autocomplete="current-password"
+                       class="input pr-12 @error('password') input-error @enderror">
+                <button type="button" @click="show = !show" :aria-pressed="show.toString()" aria-controls="f-password"
+                        class="absolute right-1.5 top-1/2 grid h-9 w-9 -translate-y-1/2 place-items-center rounded-lg text-muted transition hover:bg-well hover:text-fg">
+                    <span class="sr-only" x-text="show ? 'Hide password' : 'Show password'">Show password</span>
+                    <x-icon name="eye" class="h-[18px] w-[18px]" x-show="!show" />
+                    <x-icon name="eye-off" class="h-[18px] w-[18px]" x-show="show" x-cloak />
+                </button>
+            </div>
+            @error('password')<p class="field-error">{{ $message }}</p>@enderror
+        </div>
 
+        <label class="flex items-center gap-2.5 text-sm text-muted">
+            <input type="checkbox" name="remember" class="h-4 w-4 rounded border-line-strong bg-well text-accent focus:ring-accent/40 focus:ring-offset-white">
+            Keep me signed in
+        </label>
 
+        <button class="btn-primary btn-sheen w-full text-[15px]">Sign in <x-icon name="arrow-right" class="h-4 w-4" /></button>
+    </form>
+
+    <p class="mt-6 text-center text-[13px] text-muted">No account yet? Accounts are created by an administrator.</p>
+</x-guest-layout>

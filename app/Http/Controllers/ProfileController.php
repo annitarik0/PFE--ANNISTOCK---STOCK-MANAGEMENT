@@ -18,7 +18,7 @@ class ProfileController extends Controller
      */
     public function edit(Request $request): View
     {
-        return view('profile.pro-edit', [
+        return view('profile.edit', [
             'user' => $request->user(),
         ]);
     }
@@ -87,11 +87,16 @@ class ProfileController extends Controller
                 ->with('error', 'You do not have permission to delete your account.');
         }
 
-        $request->validate([
+        $request->validateWithBag('userDeletion', [
             'password' => ['required', 'current_password'],
         ]);
 
         $user = $request->user();
+
+        if (\App\Models\User::where('role', 'admin')->count() <= 1) {
+            return Redirect::route('profile.edit')
+                ->with('error', 'You are the last admin, so this account cannot be deleted.');
+        }
 
         // Delete user's profile image if exists
         if ($user->image && file_exists(public_path($user->image))) {

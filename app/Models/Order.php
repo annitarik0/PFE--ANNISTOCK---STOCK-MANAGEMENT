@@ -11,74 +11,71 @@ class Order extends Model
 {
     use HasFactory;
 
-    /**
-     * The attributes that are mass assignable.
-     *
-     * @var array<int, string>
-     */
-    protected $fillable = [
-        'user_id',
-        'name',
-        'total_amount',
-        'status',
-        'notes',
-    ];
+    public const PENDING = 'pending';
+    public const PROCESSING = 'processing';
+    public const COMPLETED = 'completed';
+    public const CANCELLED = 'cancelled';
+
+    public const STATUSES = [self::PENDING, self::PROCESSING, self::COMPLETED, self::CANCELLED];
 
     /**
-     * Get the user that owns the order.
+     * Allowed status changes. Completed and cancelled are final, so stock
+     * can only ever be returned once (on the way into cancelled).
      */
+    public const TRANSITIONS = [
+        self::PENDING => [self::PROCESSING, self::CANCELLED],
+        self::PROCESSING => [self::COMPLETED, self::CANCELLED],
+        self::COMPLETED => [],
+        self::CANCELLED => [],
+    ];
+
+    protected $fillable = ['user_id', 'name', 'total_amount', 'status', 'notes'];
+
+    protected $casts = [
+        'total_amount' => 'decimal:2',
+    ];
+
     public function user(): BelongsTo
     {
         return $this->belongsTo(User::class);
     }
 
-    /**
-     * Get the order items for the order.
-     */
     public function items(): HasMany
     {
         return $this->hasMany(OrderItem::class);
     }
 
-    /**
-     * Calculate the total amount of the order.
-     */
+    public function movements(): HasMany
+    {
+        return $this->hasMany(StockMovement::class);
+    }
+
     public function calculateTotal(): float
     {
-        return $this->items->sum(function ($item) {
-            return $item->quantity * $item->price;
-        });
+        return (float) $this->items->sum(fn ($item) => $item->quantity * $item->price);
     }
 
-    /**
-     * Update the order status.
-     */
-    public function updateStatus(string $status): void
+    public function canTransitionTo(string $status): bool
     {
-        $this->status = $status;
-        $this->save();
+        return in_array($status, self::TRANSITIONS[$this->status] ?? [], true);
     }
 
-    /**
-     * Get the display name for the order.
-     * Returns the custom name if set and if the column exists, otherwise returns "Order #ID".
-     */
+    /** @return list<string> */
+    public function nextStatuses(): array
+    {
+        return self::TRANSITIONS[$this->status] ?? [];
+    }
+
+    /** True while the items are still reserved out of stock and may be returned. */
+    public function holdsStock(): bool
+    {
+        return in_array($this->status, [self::PENDING, self::PROCESSING], true);
+    }
+
     public function getDisplayName(): string
     {
-        // Check if the name attribute exists and has a value
-        if (isset($this->attributes['name']) && !empty($this->attributes['name'])) {
-            // Log for debugging
-            \Log::debug('Order display name from custom name', [
-                'order_id' => $this->id,
-                'name' => $this->attributes['name']
-            ]);
-            return $this->attributes['name'];
-        }
-
-        // Log for debugging
-        \Log::debug('Order display name using default format', [
-            'order_id' => $this->id
-        ]);
-        return 'Order #' . $this->id;
+        return filled($this->attributes['name'] ?? null)
+            ? $this->attributes['name']
+            : 'Order #' . $this->id;
     }
 }

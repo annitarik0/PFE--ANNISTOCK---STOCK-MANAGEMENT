@@ -61,9 +61,22 @@ class ProfileTest extends TestCase
         $this->assertNotNull($user->refresh()->email_verified_at);
     }
 
-    public function test_user_can_delete_their_account(): void
+    public function test_employees_cannot_delete_their_account(): void
     {
         $user = User::factory()->create();
+
+        $this->actingAs($user)
+            ->delete('/profile', ['password' => 'password'])
+            ->assertRedirect('/profile')
+            ->assertSessionHas('error');
+
+        $this->assertNotNull($user->fresh());
+    }
+
+    public function test_admin_can_delete_their_account(): void
+    {
+        User::factory()->admin()->create(); // another admin remains
+        $user = User::factory()->admin()->create();
 
         $response = $this
             ->actingAs($user)
@@ -81,7 +94,7 @@ class ProfileTest extends TestCase
 
     public function test_correct_password_must_be_provided_to_delete_account(): void
     {
-        $user = User::factory()->create();
+        $user = User::factory()->admin()->create();
 
         $response = $this
             ->actingAs($user)
