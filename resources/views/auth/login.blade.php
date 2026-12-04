@@ -48,8 +48,5 @@
         <button class="btn-primary btn-sheen w-full text-[15px]">Sign in <x-icon name="arrow-right" class="h-4 w-4" /></button>
     </form>
 
-    <div class="mt-8 flex items-center gap-2.5 border-t border-line pt-5 text-[13px] text-muted">
-        <x-icon name="shield" class="h-4 w-4 shrink-0 text-success" />
-        Accounts are created by an administrator.
-    </div>
+    <p class="mt-6 text-center text-[13px] text-muted">No account yet? Accounts are created by an administrator.</p>
 </x-guest-layout>

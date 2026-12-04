@@ -62,11 +62,24 @@
             </div>
         </section>
 
-        {{-- Form --}}
-        <main class="relative flex items-center justify-center py-6 lg:py-10">
+        {{-- Form panel: same height, radius and glass as the stage, so the two read as one piece. --}}
+        <main class="form-panel rise relative isolate flex flex-col overflow-hidden rounded-[28px] p-6 sm:p-9 lg:min-h-[calc(100vh-2.5rem)] lg:rounded-[36px] lg:p-12" style="animation-delay:.12s">
             <div class="form-halo" aria-hidden="true"></div>
-            <div class="rise card relative w-full max-w-[440px] p-7 sm:p-10" style="animation-delay:.12s">
+
+            <div class="flex items-center justify-between gap-3 text-[13px] text-muted">
+                <span class="glass-pill items-center gap-2 px-3 py-1.5 font-medium text-fg">
+                    <x-icon name="shield" class="h-4 w-4 text-success" /> Secure sign-in
+                </span>
+                <span class="hidden sm:inline">Inventory management</span>
+            </div>
+
+            <div class="mx-auto flex w-full max-w-[400px] flex-1 flex-col justify-center py-10 lg:py-6">
                 {{ $slot }}
+            </div>
+
+            <div class="flex items-center justify-between gap-3 border-t border-fg/[0.06] pt-5 text-[13px] text-muted">
+                <span>&copy; {{ date('Y') }} ANNISTOCK</span>
+                <span>Built for small shops</span>
             </div>
         </main>
     </div>
