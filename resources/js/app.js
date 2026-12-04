@@ -90,12 +90,27 @@ Alpine.data('orderForm', (products, old = []) => ({
 }));
 
 window.Alpine = Alpine;
-// Sign-in stage: hold the 3D loop still for people who prefer less motion.
+// Sign-in stage: a wide 3D loop on desktop, a tall one on phones, and a
+// still frame for people who prefer less motion.
 document.querySelectorAll('[data-stage-video]').forEach((v) => {
-    if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
-        v.removeAttribute('autoplay');
-        v.pause();
-    }
+    const wide = window.matchMedia('(min-width: 1024px)');
+    const still = window.matchMedia('(prefers-reduced-motion: reduce)');
+    let current = '';
+    const load = () => {
+        const kind = wide.matches ? 'wide' : 'tall';
+        if (kind === current) return;
+        current = kind;
+        const base = v.dataset[kind];
+        v.poster = v.dataset[kind + 'Poster'];
+        v.replaceChildren(
+            Object.assign(document.createElement('source'), { src: base + '.webm', type: 'video/webm' }),
+            Object.assign(document.createElement('source'), { src: base + '.mp4', type: 'video/mp4' }),
+        );
+        v.load();
+        if (!still.matches) v.play().catch(() => {});
+    };
+    load();
+    wide.addEventListener('change', load);
 });
 
 Alpine.start();

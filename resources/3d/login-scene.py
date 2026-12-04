@@ -4,7 +4,8 @@ from mathutils import Vector, Euler
 argv = sys.argv[sys.argv.index("--") + 1:] if "--" in sys.argv else []
 MODE = argv[0] if argv else "still"          # still | anim
 OUT = argv[1] if len(argv) > 1 else "//out"
-RES = (1200, 1500)
+WIDE = os.environ.get("ASPECT") == "wide"
+RES = (1920, 1080) if WIDE else (1200, 1500)
 FRAMES = 120                                  # 5 s loop at 24 fps
 
 bpy.ops.wm.read_factory_settings(use_empty=True)
@@ -123,6 +124,17 @@ def disc(name, r, loc, m):
 c1 = disc("c1", 0.17, (0.2, -1.5, 3.25), M_orange)
 c2 = disc("c2", 0.12, (1.75, -1.6, 1.35), M_white)
 
+
+# Widescreen: a few soft pieces on the right, where the sign-in card floats.
+if WIDE:
+    r1 = parcel("r1", (0.6, 0.5, 0.45), (4.6, 1.6, 0.95), M_clay2, rot=(0, 0, math.radians(-18)))
+    r2 = disc("r2", 0.2, (3.7, 0.9, 3.0), M_orange)
+    r3 = rbox("r3", (0.45, 0.45, 0.45), (5.3, 0.4, 2.3), M_glass, bevel=0.08, rot=(math.radians(20), math.radians(10), math.radians(35)))
+    r4 = rbox("r4", (0.28, 0.28, 0.28), (3.4, -0.4, 1.4), M_ink, bevel=0.05, rot=(math.radians(15), 0, math.radians(20)))
+    EXTRA = [(r1, 0.07, 8, 0.6), (r2, 0.1, 22, 2.9), (r3, 0.12, 16, 4.1), (r4, 0.09, 18, 5.3)]
+else:
+    EXTRA = []
+
 # --- animation: seamless bob + sway over FRAMES
 sc.frame_start = 1; sc.frame_end = FRAMES; sc.render.fps = 24
 def animate(o, amp_z, amp_rot, phase, spin=0.0):
@@ -144,7 +156,8 @@ animate(f1, 0.08, math.radians(10), 3.1)
 animate(f2, 0.1, math.radians(16), 4.4)
 animate(c1, 0.09, math.radians(20), 2.2)
 animate(c2, 0.07, math.radians(25), 5.0)
-for o in (hero, ink, f1, f2, c1, c2, glass_cube):
+for o, az, ar, ph in EXTRA: animate(o, az, math.radians(ar), ph)
+for o in [hero, ink, f1, f2, c1, c2, glass_cube] + [e[0] for e in EXTRA]:
     if o.animation_data and o.animation_data.action:
         try:
             for fc in o.animation_data.action.fcurves:
@@ -168,10 +181,11 @@ bgn = next(n for n in w.node_tree.nodes if n.type == "BACKGROUND")
 bgn.inputs["Color"].default_value = hexrgb(BG); bgn.inputs["Strength"].default_value = 0.22
 
 # --- camera
-cam_d = bpy.data.cameras.new("cam"); cam_d.lens = 52
+cam_d = bpy.data.cameras.new("cam"); cam_d.lens = float(os.environ.get("LENS", "32" if WIDE else "52"))
 cam = bpy.data.objects.new("cam", cam_d); sc.collection.objects.link(cam); sc.camera = cam
-cam.location = (1.4, -7.6, 3.1)
-target = Vector((0.25, 0.0, 1.65))
+SHIFT = float(os.environ.get("SHIFT", "1.35" if WIDE else "0"))
+cam.location = (1.4 + SHIFT, -7.6, 3.1)
+target = Vector((0.25 + SHIFT, 0.0, 1.65))
 cam.rotation_euler = (target - cam.location).to_track_quat('-Z', 'Y').to_euler()
 cam_d.dof.use_dof = True; cam_d.dof.focus_distance = (target - cam.location).length; cam_d.dof.aperture_fstop = 1.1
 
