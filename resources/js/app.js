@@ -90,6 +90,14 @@ Alpine.data('orderForm', (products, old = []) => ({
 }));
 
 window.Alpine = Alpine;
+// Sign-in stage: hold the 3D loop still for people who prefer less motion.
+document.querySelectorAll('[data-stage-video]').forEach((v) => {
+    if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
+        v.removeAttribute('autoplay');
+        v.pause();
+    }
+});
+
 Alpine.start();
 
 // Charts are described with data attributes so pages need no inline scripts.
